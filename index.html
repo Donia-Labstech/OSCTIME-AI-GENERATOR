@@ -1,11 +1,3 @@
-
----
-
-## 💻 الكود الكامل — `donia-v20.html`
-
-> ⚠️ **مهم:** الكود أدناه **~2000 سطر**. إذا تجاوزت الرسالة الحد، سأكمله في رسالة تالية. لكن سأحاول ضغطه بأقل خسارة.
-
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
@@ -13,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <title>DONIA LABS TECH — OSCTIME AI v20.0</title>
+<meta name="theme-color" content="#0A0F1E" />
+<meta name="description" content="OSCTIME AI v20 — تحويل الإسناد التربوي إلى جداول زمنية وملف XML لبرنامج aSc Timetables" />
 
 <script>
 (function() {
@@ -21,8 +15,7 @@
     const hash = window.location.hash.replace('#', '').toUpperCase();
     if (params.get('portal') === 'true' || params.get('portal') === '1') return true;
     if (hash === 'PORTAL') return true;
-    if (hash && /^[A-Z0-9]{6}$/.test(hash)) return true;
-    return false;
+      return false;
   }
   document.documentElement.setAttribute('data-mode', isPortal() ? 'portal' : 'app');
 })();
@@ -32,6 +25,7 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
@@ -78,6 +72,8 @@
   .step-done { background: rgba(16,185,129,.15); color: var(--success); border: 1px solid var(--success); }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: rgba(0,229,255,.3); border-radius: 8px; }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; animation: pulse 1.5s infinite; display: inline-block; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
   .log-line { border-right: 3px solid var(--accent); padding-right: 12px; margin-bottom: 6px; font-size: 12px; font-family: monospace; }
   .theme-toggle { width: 56px; height: 28px; border-radius: 14px; background: var(--bg-3); border: 1px solid var(--border); position: relative; cursor: pointer; }
   .theme-toggle::after { content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); top: 2px; right: 2px; transition: transform .3s; }
@@ -114,10 +110,31 @@
   .code-badge { display: inline-block; background: linear-gradient(135deg, #10B981, #059669); color: #fff; font-family: monospace; font-weight: 900; font-size: 24px; padding: 8px 20px; border-radius: 12px; letter-spacing: 4px; }
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 60; padding: 16px; overflow: auto; }
   .modal-content { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 500px; margin: 40px auto; }
+  
+  /* 🆕 v20: هاتف + صوت + QR */
+  .steps-bar { display:flex; gap:8px; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+  .steps-bar .step { white-space:nowrap; flex:0 0 auto; }
+  @media (min-width: 900px) { .steps-bar { flex-wrap:wrap; justify-content:center; overflow:visible; } }
+  .voice-fab { position:fixed; bottom:84px; left:16px; z-index:55; display:flex; flex-direction:column; gap:10px; }
+  .voice-fab button { width:52px; height:52px; border-radius:50%; font-size:22px; border:none; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  .mic-on { animation: micpulse 1s infinite; background: linear-gradient(135deg,#EF4444,#DC2626) !important; }
+  @keyframes micpulse { 0%,100% { box-shadow:0 0 0 0 rgba(239,68,68,.6);} 50% { box-shadow:0 0 0 12px rgba(239,68,68,0);} }
+  .mobile-nav { display:none; }
+  @media (max-width: 767px) {
+    .mobile-nav { display:flex; position:fixed; bottom:0; left:0; right:0; z-index:50; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:var(--glass); backdrop-filter:blur(14px); border-top:1px solid var(--border); }
+    .mobile-nav button { flex:1; }
+    #desktopNav { display:none !important; }
+    main { padding-bottom: 90px !important; }
+    #toast { right: 12px; left: 12px; bottom: 84px; }
+    header h1 { font-size: 14px; }
+    .timetable-wrap { padding: 8px; }
+  }
+  .rule-input { width: 70px; }
+  .warn-list li { border-right:3px solid var(--warn); padding:4px 10px; margin:4px 0; background:var(--bg-3); border-radius:6px; font-size:12px; }
+  /* 🆕 v19: الترويسة الرسمية */
+  .official-header { display: none; }
   .official-print { display: none; }
-  .save-indicator { font-size: 10px; padding: 2px 8px; border-radius: 6px; background: var(--bg-3); color: var(--text-mute); font-family: monospace; }
-  .save-indicator.dirty { color: var(--warn); border: 1px solid var(--warn); }
-  .save-indicator.saved { color: var(--success); }
+  
   @media print {
     @page { size: A4 portrait; margin: 15mm 10mm 15mm 10mm; }
     body { background: #FFFFFF !important; color: #000000 !important; }
@@ -163,7 +180,7 @@
         <h3 class="font-bold mb-3" style="color: var(--gold)">① معلومات المؤسسة</h3>
         <div class="grid md:grid-cols-2 gap-3">
           <div><label class="text-xs">اسم المؤسسة</label><input id="pInstName" class="input-field w-full p-3 rounded-lg mt-1" /></div>
-          <div><label class="text-xs">السنة</label><input id="pSchoolYear" value="2024-2025" class="input-field w-full p-3 rounded-lg mt-1" /></div>
+          <div><label class="text-xs">السنة</label><input id="pSchoolYear" value="2026-2027" class="input-field w-full p-3 rounded-lg mt-1" /></div>
           <div><label class="text-xs">الاسم الكامل</label><input id="pFullName" class="input-field w-full p-3 rounded-lg mt-1" /></div>
           <div><label class="text-xs">الهاتف</label><input id="pPhone" class="input-field w-full p-3 rounded-lg mt-1" /></div>
         </div>
@@ -171,6 +188,7 @@
       <div class="mb-6 p-4 rounded-xl" style="background: var(--bg-2);">
         <h3 class="font-bold mb-3" style="color: var(--gold)">② الإسناد</h3>
         <textarea id="pTeachers" rows="8" class="input-field w-full p-3 rounded-lg font-mono text-sm" placeholder="اسم | مادة | أفواج | حصص"></textarea>
+        <button onclick="dictateInto('pTeachers')" class="btn-ghost px-4 py-2 rounded-lg text-xs mt-2">🎤 إملاء بالصوت</button>
       </div>
       <div class="flex flex-wrap gap-3 justify-center">
         <button onclick="submitPortalForm()" class="btn-osctime px-8 py-4 rounded-xl">📤 إرسال</button>
@@ -178,7 +196,13 @@
         <button onclick="clearPortalForm()" class="btn-ghost px-6 py-4 rounded-xl">🗑️ مسح</button>
       </div>
       <div id="portalSuccess" class="hidden mt-6 p-5 rounded-xl text-center" style="background: rgba(16,185,129,.1); border: 2px solid var(--success);">
-        <div class="text-4xl mb-2">✅</div><h3 class="font-bold">تم استلام بياناتك</h3>
+        <div class="text-4xl mb-2">✅</div><h3 class="font-bold">تم تجهيز بياناتك</h3>
+        <p class="text-xs mt-2">أرسل هذا الرابط إلى الإدارة، وعند فتحه تُستورد بياناتك مباشرة في التطبيق.</p>
+        <div class="link-box" id="portalShareLink"></div>
+        <div class="flex flex-wrap gap-2 justify-center">
+          <button onclick="copyText($('portalShareLink').textContent)" class="btn-primary px-4 py-2 rounded-lg text-sm">📋 نسخ</button>
+          <button onclick="window.open('https://wa.me/?text='+encodeURIComponent($('portalShareLink').textContent),'_blank')" class="btn-whatsapp px-4 py-2 rounded-lg text-sm">📱 واتساب</button>
+        </div>
       </div>
     </div>
     <div class="text-center mt-8">
@@ -200,20 +224,19 @@
       </div>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
-      <span id="saveIndicator" class="save-indicator saved">💾 محفوظ</span>
-      <button id="undoBtn" class="btn-ghost px-3 py-2 rounded-lg text-xs">↩️</button>
-      <button id="redoBtn" class="btn-ghost px-3 py-2 rounded-lg text-xs">↪️</button>
       <button id="backupBtn" class="btn-backup px-3 py-2 rounded-lg text-xs">💾 نسخة</button>
       <button id="githubBtn" class="btn-github px-3 py-2 rounded-lg text-xs">☁️ GitHub</button>
       <button id="themeToggle" class="theme-toggle"></button>
       <button id="openPortalBtn" class="btn-share px-3 py-2 rounded-lg text-xs">🌐 البوابة</button>
+      <button id="qrAppBtn" class="btn-ghost px-3 py-2 rounded-lg text-xs" title="رمز QR للتطبيق">🔳 QR</button>
+      <button id="aiSettingsBtn" class="btn-ghost px-3 py-2 rounded-lg text-xs" title="إعدادات الذكاء الاصطناعي">🤖 AI</button>
     </div>
   </div>
 </header>
 
 <main class="max-w-7xl mx-auto px-4 py-6">
   <div id="statsBar" class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6 no-print"></div>
-  <div class="glass rounded-2xl p-3 mb-6 flex flex-wrap gap-2 justify-center no-print">
+  <div class="glass rounded-2xl p-3 mb-6 steps-bar no-print">
     <div data-step="1" class="step step-active px-4 py-2 rounded-lg text-sm cursor-pointer">1️⃣ الأساسيات</div>
     <div data-step="2" class="step step-idle px-4 py-2 rounded-lg text-sm cursor-pointer">2️⃣ الأفواج</div>
     <div data-step="3" class="step step-idle px-4 py-2 rounded-lg text-sm cursor-pointer">3️⃣ الإسناد</div>
@@ -244,14 +267,20 @@
     </div>
     <div class="grid md:grid-cols-3 gap-4 mb-4">
       <div><label class="text-sm">المؤسسة</label><input id="instName" value="متوسطة العقيد سي الحواس" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
-      <div><label class="text-sm">السنة</label><input id="schoolYear" value="2024-2025" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
-      <div><label class="text-sm">مدة الحصة</label><input id="periodDuration" type="number" value="60" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+      <div><label class="text-sm">السنة</label><input id="schoolYear" value="2026-2027" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+      <div><label class="text-sm">مدة الحصة (دقيقة)</label><input id="periodDuration" type="number" value="60" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
     </div>
-    <div class="grid md:grid-cols-3 gap-4">
-      <div><label class="text-sm">الولاية</label><input id="wilayaInput" value="الجزائر" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
       <div><label class="text-sm">الأيام</label><input id="daysInput" value="الأحد, الاثنين, الثلاثاء, الأربعاء, الخميس" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
-      <div><label class="text-sm">عدد الحصص</label><input id="periodsCount" type="number" value="8" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+      <div><label class="text-sm">عدد الحصص في اليوم</label><input id="periodsCount" type="number" value="8" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
     </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div><label class="text-sm">الولاية</label><input id="wilayaName" value="المسيلة" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+      <div><label class="text-sm">بداية الصباح</label><input id="morningStart" type="time" value="08:00" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+      <div><label class="text-sm">بداية المساء</label><input id="afternoonStart" type="time" value="13:00" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+      <div><label class="text-sm">حصص الصباح</label><input id="morningCount" type="number" value="4" class="input-field w-full p-3 mt-2 rounded-lg" /></div>
+    </div>
+    <p class="text-xs mt-3" style="color:var(--text-mute)">🕒 أوقات الحصص تُحسب تلقائياً من هذه القيم، وتظهر في الجداول وفي ملف XML.</p>
   </section>
 
   <section id="step2" class="glass rounded-2xl p-6 mb-6 hidden">
@@ -269,6 +298,19 @@
     <div class="flex flex-wrap gap-3 mb-5">
       <button id="addTeacherBtn" class="btn-primary px-5 py-2 rounded-lg text-sm">+ أستاذ</button>
       <button id="clearTeachersBtn" class="btn-ghost px-5 py-2 rounded-lg text-sm">🗑️ مسح</button>
+      <span id="hoursCheck" class="text-xs self-center" style="color:var(--text-mute)"></span>
+    </div>
+    <div class="rounded-xl p-4 mb-5" style="background: var(--bg-2); border: 1px dashed var(--accent);">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h3 class="font-bold">✍️ إدخال نصي سريع (أو بالصوت 🎤)</h3>
+        <div class="flex flex-wrap gap-2">
+          <button id="dictateBtn" class="btn-ghost px-3 py-2 rounded-lg text-xs">🎤 إملاء</button>
+          <button id="parseTextBtn" class="btn-osctime px-3 py-2 rounded-lg text-xs">⚡ تحويل محلي</button>
+          <button id="aiParseBtn" class="btn-primary px-3 py-2 rounded-lg text-xs">🤖 تحليل بالذكاء الاصطناعي</button>
+        </div>
+      </div>
+      <textarea id="freeTextInput" rows="5" class="input-field w-full p-3 rounded-lg text-sm font-mono" placeholder="سطر لكل أستاذ: الاسم | المادة | الأفواج | الحصص&#10;مثال: بن علي أحمد | رياضيات | 4م1, 4م2, 4م3 | 15"></textarea>
+      <p class="text-xs mt-2" style="color:var(--text-mute)">التحويل المحلي يعمل بدون إنترنت. التحليل بالذكاء الاصطناعي يقبل نصاً حراً ويحتاج مفتاح DeepSeek يُحفظ في متصفحك فقط.</p>
     </div>
     <div id="teachersContainer" class="space-y-3"></div>
   </section>
@@ -282,6 +324,16 @@
           <button onclick="loadDefaultConstraints()" class="btn-osctime px-5 py-3 rounded-xl text-sm">⚡ تحميل</button>
           <button onclick="clearAllConstraints()" class="btn-danger px-4 py-3 rounded-xl text-sm">🗑️ مسح</button>
         </div>
+      </div>
+    </div>
+    <div class="rounded-xl p-4 mb-6" style="background: var(--bg-2);">
+      <h3 class="font-bold mb-3" style="color: var(--gold);">🕒 قواعد اليوم</h3>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+        <label>حصص المساء<input id="ruleEvening" type="number" min="0" class="input-field rule-input p-2 rounded-lg block mt-1" /></label>
+        <label>حصص الخميس<input id="ruleThursday" type="number" min="0" class="input-field rule-input p-2 rounded-lg block mt-1" /></label>
+        <label>أقصى حصص للأستاذ/يوم<input id="ruleMaxTeacher" type="number" min="1" class="input-field rule-input p-2 rounded-lg block mt-1" /></label>
+        <label class="flex items-center gap-2 mt-4"><input id="ruleTuesday" type="checkbox" /> الثلاثاء صباحاً فقط</label>
+        <label class="flex items-center gap-2 mt-4"><input id="ruleSpread" type="checkbox" /> توزيع المادة على الأيام</label>
       </div>
     </div>
     <div class="grid md:grid-cols-2 gap-4 mb-6">
@@ -315,6 +367,7 @@
       <button id="generateTimetableBtn" class="btn-primary px-6 py-3 rounded-lg">🧠 توليد</button>
       <button id="clearTimetableBtn" class="btn-ghost px-6 py-3 rounded-lg">🗑️ مسح</button>
     </div>
+    <div id="genReport" class="hidden rounded-xl p-4 mb-4" style="background: var(--bg-2); border:1px solid var(--warn);"></div>
     <div class="rounded-xl p-4" style="background: rgba(0,0,0,.3);"><pre id="logBox" class="text-xs overflow-auto max-h-72 whitespace-pre-wrap font-mono" style="color:#10B981"></pre></div>
   </section>
 
@@ -331,8 +384,8 @@
       <button id="printTimetableBtn" class="btn-print px-5 py-2 rounded-lg text-sm">🖨️ طباعة</button>
       <button id="pdfTimetableBtn" class="btn-print px-5 py-2 rounded-lg text-sm">📄 PDF</button>
       <button id="excelTimetableBtn" class="btn-excel px-5 py-2 rounded-lg text-sm">📊 Excel</button>
-      <button id="healthBtn" class="btn-ghost px-5 py-2 rounded-lg text-sm">🩺 فحص الجدول</button>
       <button id="fullscreenBtn" class="btn-ghost px-5 py-2 rounded-lg text-sm">⛶ ملء الشاشة</button>
+      <button id="speakTimetableBtn" class="btn-ghost px-5 py-2 rounded-lg text-sm">🔊 قراءة الجدول</button>
     </div>
     <div id="timetableStats" class="timetable-stats"></div>
     <div id="printArea" class="timetable-wrap">
@@ -340,7 +393,7 @@
         <p style="font-size:14px; font-weight:700; margin:0;">الجمهورية الجزائرية الديمقراطية الشعبية</p>
         <p style="font-size:13px; font-weight:600; margin:0;">وزارة التربية الوطنية</p>
         <p style="font-size:12px; margin:0;">مديرية التربية لولاية <span id="printWilaya">الجزائر</span></p>
-        <p style="font-size:12px; margin:0;">متوسطة <span id="printInst">العقيد سي الحواس</span></p>
+        <p style="font-size:12px; margin:0;"><span id="printInst">متوسطة العقيد سي الحواس</span></p>
         <p style="font-size:12px; margin:0;">السنة الدراسية: <span id="printYear">2024-2025</span></p>
         <hr style="margin:10px 0;" />
       </div>
@@ -356,8 +409,10 @@
         <button id="downloadExcelBtn" class="btn-excel w-full py-4 rounded-xl">📊 تصدير Excel</button>
       </div>
       <div class="rounded-2xl p-6 text-center" style="background: rgba(16,185,129,.1); border: 2px dashed var(--success);">
-        <div class="text-4xl mb-3">🎯</div><h3 class="font-bold mb-3" style="color:var(--success)">XML</h3>
-        <button id="downloadBtn" class="btn-osctime w-full py-4 rounded-xl">⬇️ تحميل XML</button>
+        <div class="text-4xl mb-3">🎯</div><h3 class="font-bold mb-3" style="color:var(--success)">XML لبرنامج aSc</h3>
+        <button id="downloadBtn" class="btn-osctime w-full py-4 rounded-xl">⬇️ XML (البيانات والدروس)</button>
+        <button id="downloadXmlCardsBtn" class="btn-ghost w-full py-3 rounded-xl mt-2 text-sm">⬇️ XML مع الجدول المولّد</button>
+        <p class="text-xs mt-2" style="color:var(--text-mute)">في aSc: ملف ← استيراد ← aSc Timetables XML</p>
       </div>
       <div class="rounded-2xl p-6 text-center" style="background: rgba(0,229,255,.1); border: 2px dashed var(--accent);">
         <div class="text-4xl mb-3">📄</div><h3 class="font-bold mb-3" style="color:var(--accent)">CSV</h3>
@@ -366,9 +421,13 @@
     </div>
   </section>
 
-  <div class="flex justify-between mt-6 no-print">
+  <div id="desktopNav" class="flex justify-between mt-6 no-print">
     <button id="prevBtn" class="btn-ghost px-6 py-3 rounded-lg font-bold">◀ السابق</button>
     <button id="nextBtn" class="btn-primary px-6 py-3 rounded-lg">التالي ▶</button>
+  </div>
+  <div class="mobile-nav no-print">
+    <button id="prevBtnM" class="btn-ghost py-3 rounded-lg font-bold">◀ السابق</button>
+    <button id="nextBtnM" class="btn-primary py-3 rounded-lg">التالي ▶</button>
   </div>
 </main>
 </div>
@@ -410,10 +469,9 @@
       <button onclick="closeBackup()" class="text-2xl" style="background:none;border:none;color:var(--text-mute);cursor:pointer;">✕</button>
     </div>
     <div class="space-y-3">
-      <button onclick="exportBackup()" class="btn-backup w-full py-3 rounded-lg">📥 تصدير JSON (كامل)</button>
+      <button onclick="exportBackup()" class="btn-backup w-full py-3 rounded-lg">📥 تصدير JSON</button>
       <button onclick="exportBackupExcel()" class="btn-excel w-full py-3 rounded-lg">📊 تصدير Excel</button>
-      <label class="w-full py-3 rounded-lg cursor-pointer text-center block" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED); color:#fff;">📤 استرجاع<input type="file" id="restoreInput" accept=".json" class="hidden" /></label>
-      <button onclick="resetApp()" class="btn-danger w-full py-3 rounded-lg">🔄 إعادة تعيين كاملة</button>
+      <label class="btn-restore w-full py-3 rounded-lg cursor-pointer text-center block" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED); color:#fff;">📤 استرجاع<input type="file" id="restoreInput" accept=".json" class="hidden" /></label>
     </div>
     <div id="backupStatus" class="mt-4 p-3 rounded-lg text-xs text-center" style="background: var(--bg-3);">جاهز</div>
   </div>
@@ -454,22 +512,54 @@
   </div>
 </div>
 
+<div class="voice-fab no-print" id="voiceFab">
+  <button id="voiceCmdBtn" class="btn-primary" title="أوامر صوتية: التالي، السابق، توليد، تحميل XML، اقرأ">🎤</button>
+  <button id="readPageBtn" class="btn-osctime" title="قراءة الصفحة بصوت عالٍ">🔊</button>
+</div>
+
+<div id="qrModal" class="hidden modal-overlay no-print">
+  <div class="modal-content text-center">
+    <div class="flex justify-between mb-4">
+      <h3 class="font-bold text-xl" style="color: var(--accent);">🔳 رمز QR للتطبيق</h3>
+      <button onclick="closeModal('qrModal')" class="text-2xl" style="background:none;border:none;color:var(--text-mute);cursor:pointer;">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div><div class="qr-box" id="qrApp"></div><p class="text-xs mt-2">📱 افتح التطبيق</p></div>
+      <div><div class="qr-box" id="qrSite"></div><p class="text-xs mt-2">🌐 donialabstech.online</p></div>
+    </div>
+    <div class="link-box" id="qrAppLink"></div>
+    <button onclick="downloadQR()" class="btn-primary px-5 py-2 rounded-lg">⬇️ تحميل صورة QR</button>
+  </div>
+</div>
+
+<div id="aiModal" class="hidden modal-overlay no-print">
+  <div class="modal-content">
+    <div class="flex justify-between mb-4">
+      <h3 class="font-bold text-xl" style="color: var(--accent);">🤖 الذكاء الاصطناعي (DeepSeek)</h3>
+      <button onclick="closeModal('aiModal')" class="text-2xl" style="background:none;border:none;color:var(--text-mute);cursor:pointer;">✕</button>
+    </div>
+    <label class="text-sm block mb-1">مفتاح API</label>
+    <input id="aiKey" type="password" autocomplete="off" class="input-field w-full p-2 rounded-lg" placeholder="sk-..." />
+    <p class="text-xs mt-2" style="color:var(--text-mute)">🔐 يُحفظ المفتاح في هذا المتصفح فقط، ولا يدخل في النسخ الاحتياطية ولا في روابط المشاركة.</p>
+    <div class="flex gap-2 mt-4">
+      <button onclick="saveAiKey()" class="btn-primary flex-1 py-2 rounded-lg">💾 حفظ</button>
+      <button onclick="clearAiKey()" class="btn-danger flex-1 py-2 rounded-lg">🗑️ حذف المفتاح</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="hidden fixed bottom-6 right-6 z-50 glass rounded-xl p-4 no-print">
   <p id="toastMsg" class="text-sm font-bold"></p>
 </div>
 
 <footer id="mainFooter" class="text-center text-xs py-8 mt-12 no-print" style="border-top: 1px solid var(--border); color: var(--text-mute);">
+  <div id="footerQr" class="qr-box mb-3" style="padding:6px;"></div><br>
   © <span class="dynamicYear"></span> DONIA LABS TECH — <span id="footerVersion">v20.0</span> · 
   <a href="https://donialabstech.online/" target="_blank" style="color: var(--accent);">donialabstech.online</a>
 </footer>
 
 <script>
 'use strict';
-
-/* ═══════════════════════════════════════════════════════════
-   DONIA LABS TECH — OSCTIME AI v20.0
-   الكود الكامل — الجزء 1/3 (الثوابت + AppState)
-   ═══════════════════════════════════════════════════════════ */
 
 const APP_VERSION = 'v20.0';
 const BUILD_TIME = new Date().toISOString().slice(0, 16).replace('T', ' ');
@@ -478,18 +568,11 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel) => document.querySelectorAll(sel);
+// المفاتيح نفسها كـ v19 حتى لا تضيع بيانات المستخدم المحفوظة
+const STORAGE = { THEME: 'donia_theme_v19', TT: 'donia_tt_v19', CONSTRAINTS: 'donia_constraints_v19', CODES: 'donia_codes_v19', GITHUB: 'donia_github_v19', AI_KEY: 'donia_ai_key', BASIC: 'donia_basic_v20', TEACHERS: 'donia_teachers_v20' };
+const escHtml = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-const STORAGE = {
-  THEME: 'donia_theme_v20',
-  STATE: 'donia_state_v20',
-  CONSTRAINTS: 'donia_constraints_v20',
-  CODES: 'donia_codes_v20',
-  GITHUB: 'donia_github_v20',
-  LEGACY_TT: 'donia_tt_v19',
-  LEGACY_CONSTRAINTS: 'donia_constraints_v19',
-  LEGACY_THEME: 'donia_theme_v19'
-};
-
+/* 🆕 v19: المنهاج الرسمي من ملف التنظيم التربوي */
 const OFFICIAL_CURRICULUM = {
   '4م': { 'عربية': 7, 'رياضيات': 5, 'فرنسية': 5, 'علوم': 3, 'فيزياء': 3, 'اجتماعيات': 3, 'إنجليزية': 4, 'ت.بدنية': 2, 'موسيقى': 1, 'رسم': 1 },
   '3م': { 'عربية': 6, 'رياضيات': 5, 'فرنسية': 5, 'علوم': 3, 'فيزياء': 3, 'اجتماعيات': 3, 'إنجليزية': 4, 'ت.بدنية': 2, 'رسم': 1 },
@@ -497,34 +580,20 @@ const OFFICIAL_CURRICULUM = {
   '1م': { 'عربية': 7, 'رياضيات': 5, 'فرنسية': 5, 'علوم': 3, 'فيزياء': 3, 'اجتماعيات': 3, 'إنجليزية': 3, 'ت.بدنية': 2, 'موسيقى': 1 }
 };
 
-const PERIOD_TIMES = ['08:00-09:00','09:00-10:00','10:00-11:00','11:00-12:00','13:00-14:00','14:00-15:00','15:00-16:00','16:00-17:00'];
 
-const DEFAULT_STATE = {
-  version: APP_VERSION,
-  meta: {
-    institution: 'متوسطة العقيد سي الحواس',
-    wilaya: 'الجزائر',
-    year: '2024-2025',
-    days: ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'],
-    periods: 8,
-    duration: 60,
-    periodTimes: []
-  },
-  data: { classes: [], subjects: [], rooms: [], teachers: [] },
-  constraints: {
-    holidays: [], timeBlocks: [], teacherRest: [], subjectRest: [],
-    doublePeriods: [], teamTeaching: [],
-    rules: {
-      noSinglePeriod: false, noClassGaps: false, noTeacherTwoGaps: false,
-      morningPeriods: 4, eveningPeriods: 4, thursdayPeriods: 4, tuesdayMorningOnly: false
-    }
-  },
-  timetable: [],
-  ui: { currentStep: 1, currentViewType: 'teacher', viewSelectedId: 0 },
-  history: [],
-  historyIndex: -1,
-  dirty: false,
-  lastSaved: null
+let currentStep = 1;
+const TOTAL_STEPS = 7;
+let generatedXML = '';
+let generatedTimetable = [];
+let currentViewType = 'teacher';
+let viewSelectedId = 0;
+let pendingImport = null;
+let currentShortCode = '';
+
+let constraints = {
+  holidays: [], timeBlocks: [], teacherRest: [], subjectRest: [],
+  doublePeriods: [], teamTeaching: [],
+  rules: { noSinglePeriod: false, noClassGaps: false, noTeacherTwoGaps: false, morningPeriods: 4, eveningPeriods: 4, thursdayPeriods: 4, tuesdayMorningOnly: false, maxTeacherPerDay: 6, spreadSubjects: true }
 };
 
 const DEFAULTS = {
@@ -533,232 +602,50 @@ const DEFAULTS = {
   rooms: ['القاعة 1','القاعة 2','القاعة 3','القاعة 4','القاعة 5','القاعة 6','القاعة 7','القاعة 8','القاعة 9','القاعة 10','القاعة 11','القاعة 12','القاعة 13','القاعة 14','القاعة 15','القاعة 16','القاعة 17','القاعة 18','ورشة 1','ورشة 2','مخبر 1','مخبر 2']
 };
 
-/* ═══════════════════════════════════════════════════════════
-   State Manager
-   ═══════════════════════════════════════════════════════════ */
-class StateManager {
-  constructor() {
-    this.state = null;
-    this.listeners = [];
-    this.maxHistory = 30;
-    this.autoSaveTimer = null;
-  }
-
-  load() {
-    try {
-      const raw = localStorage.getItem(STORAGE.STATE);
-      if (raw) {
-        this.state = this._migrate(JSON.parse(raw));
-        return this.state;
-      }
-      if (localStorage.getItem(STORAGE.LEGACY_TT) || localStorage.getItem(STORAGE.LEGACY_CONSTRAINTS)) {
-        this.state = this._migrateFromV19();
-        this.save();
-        return this.state;
-      }
-    } catch (e) { console.warn('State load error:', e); }
-    this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    return this.state;
-  }
-
-  save() {
-    try {
-      this.state.lastSaved = new Date().toISOString();
-      this.state.dirty = false;
-      localStorage.setItem(STORAGE.STATE, JSON.stringify(this.state));
-      this._notify();
-      this._updateIndicator('saved');
-      return true;
-    } catch (e) { console.error('State save error:', e); return false; }
-  }
-
-  startAutoSave() {
-    if (this.autoSaveTimer) return;
-    this.autoSaveTimer = setInterval(() => {
-      if (this.state.dirty) this.save();
-    }, 30000);
-  }
-
-  set(path, value) {
-    const keys = path.split('.');
-    let target = this.state;
-    for (let i = 0; i < keys.length - 1; i++) {
-      if (!target[keys[i]]) target[keys[i]] = {};
-      target = target[keys[i]];
-    }
-    target[keys[keys.length - 1]] = value;
-    this.state.dirty = true;
-    this._notify();
-    this._updateIndicator('dirty');
-  }
-
-  get(path) { return path.split('.').reduce((acc, k) => (acc ? acc[k] : undefined), this.state); }
-
-  snapshot(label = '') {
-    const snap = JSON.parse(JSON.stringify({
-      meta: this.state.meta, data: this.state.data,
-      constraints: this.state.constraints, timetable: this.state.timetable,
-      ui: this.state.ui, label, timestamp: Date.now()
-    }));
-    if (this.state.historyIndex < this.state.history.length - 1) {
-      this.state.history = this.state.history.slice(0, this.state.historyIndex + 1);
-    }
-    this.state.history.push(snap);
-    if (this.state.history.length > this.maxHistory) this.state.history.shift();
-    this.state.historyIndex = this.state.history.length - 1;
-    this.state.dirty = true;
-    this._updateButtons();
-  }
-
-  undo() {
-    if (this.state.historyIndex <= 0) return false;
-    this.state.historyIndex--;
-    this._restore(this.state.history[this.state.historyIndex]);
-    this._updateButtons();
-    return true;
-  }
-
-  redo() {
-    if (this.state.historyIndex >= this.state.history.length - 1) return false;
-    this.state.historyIndex++;
-    this._restore(this.state.history[this.state.historyIndex]);
-    this._updateButtons();
-    return true;
-  }
-
-  _restore(snap) {
-    this.state.meta = snap.meta;
-    this.state.data = snap.data;
-    this.state.constraints = snap.constraints;
-    this.state.timetable = snap.timetable;
-    this.state.ui = snap.ui;
-    this.state.dirty = true;
-    this._notify();
-  }
-
-  canUndo() { return this.state.historyIndex > 0; }
-  canRedo() { return this.state.historyIndex < this.state.history.length - 1; }
-
-  _updateIndicator(state) {
-    const ind = $('saveIndicator');
-    if (!ind) return;
-    ind.className = 'save-indicator ' + state;
-    ind.textContent = state === 'dirty' ? '⏳ غير محفوظ' : '💾 محفوظ';
-  }
-
-  _updateButtons() {
-    const u = $('undoBtn'), r = $('redoBtn');
-    if (u) u.style.opacity = this.canUndo() ? '1' : '.3';
-    if (r) r.style.opacity = this.canRedo() ? '1' : '.3';
-  }
-
-  _migrateFromV19() {
-    const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    try {
-      s.timetable = JSON.parse(localStorage.getItem(STORAGE.LEGACY_TT) || '[]');
-      const oldC = JSON.parse(localStorage.getItem(STORAGE.LEGACY_CONSTRAINTS) || 'null');
-      if (oldC) {
-        Object.assign(s.constraints, oldC);
-        s.constraints.rules = { ...DEFAULT_STATE.constraints.rules, ...(oldC.rules || {}) };
-      }
-    } catch {}
-    s.data.classes = DEFAULTS.classes;
-    s.data.subjects = DEFAULTS.subjects;
-    s.data.rooms = DEFAULTS.rooms;
-    return s;
-  }
-
-  _migrate(parsed) {
-    const merged = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    Object.assign(merged.meta, parsed.meta || {});
-    Object.assign(merged.data, parsed.data || {});
-    Object.assign(merged.constraints, parsed.constraints || {});
-    merged.constraints.rules = { ...DEFAULT_STATE.constraints.rules, ...(parsed.constraints?.rules || {}) };
-    merged.timetable = parsed.timetable || [];
-    merged.ui = { ...DEFAULT_STATE.ui, ...(parsed.ui || {}) };
-    merged.history = parsed.history || [];
-    merged.historyIndex = parsed.historyIndex ?? -1;
-    return merged;
-  }
-
-  subscribe(fn) { this.listeners.push(fn); }
-  _notify() { this.listeners.forEach(fn => { try { fn(this.state); } catch (e) { console.error(e); } }); }
-
-  exportFull() {
-    return JSON.parse(JSON.stringify({
-      version: APP_VERSION,
-      exportedAt: new Date().toISOString(),
-      meta: this.state.meta, data: this.state.data,
-      constraints: this.state.constraints, timetable: this.state.timetable
-    }));
-  }
-
-  importFull(backup) {
-    if (!backup || typeof backup !== 'object') throw new Error('ملف غير صالح');
-    const src = backup.data ? backup : { meta: backup.meta, data: backup.data, constraints: backup.constraints, timetable: backup.timetable };
-    if (src.meta) Object.assign(this.state.meta, src.meta);
-    if (src.data) Object.assign(this.state.data, src.data);
-    if (src.constraints) {
-      Object.assign(this.state.constraints, src.constraints);
-      this.state.constraints.rules = { ...DEFAULT_STATE.constraints.rules, ...(src.constraints.rules || {}) };
-    }
-    if (src.timetable) this.state.timetable = src.timetable;
-    this.state.dirty = true;
-    this.save();
-    this._notify();
-    return true;
-  }
-
-  reset() {
-    this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    this.save();
-    this._notify();
-  }
-}
-
-const AppState = new StateManager();
-
-/* ═══ اختصارات ═══ */
-function getConstraints() { return AppState.state.constraints; }
-function setConstraints(c) { AppState.state.constraints = c; AppState.state.dirty = true; AppState.save(); }
-function getTimetable() { return AppState.state.timetable; }
-function setTimetable(tt) { AppState.state.timetable = tt; AppState.state.dirty = true; AppState.save(); }
-function saveConstraints() { AppState.save(); }
-function loadConstraints() { /* يتم عبر AppState.load */ }
-
-/* (يتبع في الجزء 2) */
-</script>
-</body>
-</html>
-/* ═══════════════════════════════════════════════════════════
-   DONIA LABS TECH — OSCTIME AI v20.0
-   الكود الكامل — الجزء 2/3
-   (Portal + Constraints + Solver + Render + Export)
-   ═══════════════════════════════════════════════════════════ */
-
-/* ═══ كشف البوابة ═══ */
 function isVisitorPortal() {
   const params = new URLSearchParams(window.location.search);
   const hash = window.location.hash.replace('#', '').toUpperCase();
   if (params.get('portal') === 'true' || params.get('portal') === '1') return true;
   if (hash === 'PORTAL') return true;
-  if (hash && /^[A-Z0-9]{6}$/.test(hash)) return true;
   return false;
 }
 
-/* ═══ Theme ═══ */
-function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  localStorage.setItem(STORAGE.THEME, t);
-}
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.dynamicYear').forEach(el => el.textContent = CURRENT_YEAR);
+  setupVoice();
+  if (isVisitorPortal()) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('inst')) $('pInstName').value = params.get('inst');
+    if (params.get('year')) $('pSchoolYear').value = params.get('year');
+  } else {
+    $('versionBadge').textContent = `${APP_VERSION}`;
+    $('footerVersion').textContent = APP_VERSION;
+    loadConstraints(); renderAllConstraints(); renderRules();
+    $('classesInput').value = DEFAULTS.classes.join('\n');
+    $('subjectsInput').value = DEFAULTS.subjects.join('\n');
+    $('roomsInput').value = DEFAULTS.rooms.join('\n');
+    restoreAutosave();
+    checkURLForImport();
+    renderFooterQr();
+    const saved = localStorage.getItem(STORAGE.TT);
+    if (saved) { try { generatedTimetable = JSON.parse(saved); } catch {} }
+    updateStats();
+    log(`✅ ${APP_VERSION} جاهز`, 'success');
+    log(`🎛️ الخطوة 4: "تحميل القيود الافتراضية"`, 'info');
+    log(`🎤 الأوامر الصوتية: التالي، السابق، توليد، تحميل، اقرأ`, 'info');
+    log(`📚 المنهاج الرسمي محمّل (${Object.keys(OFFICIAL_CURRICULUM).length} مستويات)`, 'info');
+  }
+});
 
-/* ═══ Toast & Log ═══ */
+function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem(STORAGE.THEME, t); }
+const themeToggleEl = $('themeToggle');
+if (themeToggleEl) themeToggleEl.onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+applyTheme(localStorage.getItem(STORAGE.THEME) || 'dark');
+
 function toast(msg, type = 'info') {
   const c = { info: '#00E5FF', success: '#10B981', error: '#EF4444', warn: '#FFB800' };
-  const el = $('toastMsg');
-  if (!el) return;
-  el.textContent = msg;
-  el.style.color = c[type] || c.info;
+  $('toastMsg').textContent = msg;
+  $('toastMsg').style.color = c[type] || c.info;
   $('toast').classList.remove('hidden');
   clearTimeout(window.__t);
   window.__t = setTimeout(() => $('toast').classList.add('hidden'), 3500);
@@ -773,94 +660,61 @@ function log(msg, type = 'info') {
   box.scrollTop = box.scrollHeight;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   Portal Functions
-   ═══════════════════════════════════════════════════════════ */
+/* Portal Functions */
 function fillPortalFromPayload(p) {
-  if (p.institution && $('pInstName')) $('pInstName').value = p.institution;
-  if (p.year && $('pSchoolYear')) $('pSchoolYear').value = p.year;
-  if (p.teachersRaw && $('pTeachers')) $('pTeachers').value = p.teachersRaw;
+  if (p.institution) $('pInstName').value = p.institution;
+  if (p.year) $('pSchoolYear').value = p.year;
+  if (p.teachersRaw) $('pTeachers').value = p.teachersRaw;
 }
 
 function submitPortalForm() {
-  const inst = $('pInstName').value.trim();
-  const name = $('pFullName').value.trim();
+  const inst = $('pInstName').value.trim(), name = $('pFullName').value.trim();
   if (!inst || !name) { alert('⚠️ املأ الحقول المطلوبة'); return; }
-  const payload = {
-    type: 'portal-submission',
-    institution: inst,
-    year: $('pSchoolYear').value,
-    name, phone: $('pPhone').value,
-    teachersRaw: $('pTeachers').value,
-    timestamp: new Date().toISOString()
-  };
+  const payload = { type: 'portal-submission', institution: inst, year: $('pSchoolYear').value, name, phone: $('pPhone').value, teachersRaw: $('pTeachers').value, timestamp: new Date().toISOString() };
   const subs = JSON.parse(localStorage.getItem('donia_portal_submissions') || '[]');
   subs.unshift(payload);
-  localStorage.setItem('donia_portal_submissions', JSON.stringify(subs.slice(0, 50)));
-  $('portalSuccess').classList.remove('hidden');
-  $('portalSuccess').scrollIntoView({ behavior: 'smooth' });
-  navigator.clipboard.writeText(`📋 ${inst}\n👤 ${name}\n${OFFICIAL_WEBSITE}`)
-    .then(() => toast('✅', 'success')).catch(() => {});
+  localStorage.setItem('donia_portal_submissions', JSON.stringify(subs.slice(0,50)));
+  // v20: رابط يحمل البيانات نفسها، يفتحه المدير على أي جهاز فتُستورد
+  const share = { type: 'teachers', institution: inst, year: payload.year, submittedBy: name, teachers: parseTeacherText(payload.teachersRaw) };
+  encodePayload(share).then(enc => {
+    $('portalShareLink').textContent = `${appBaseUrl()}#d=${enc}`;
+    $('portalSuccess').classList.remove('hidden');
+    $('portalSuccess').scrollIntoView({ behavior: 'smooth' });
+    speak('تم تجهيز بياناتك. أرسل الرابط إلى الإدارة');
+  });
 }
 window.submitPortalForm = submitPortalForm;
 
 function downloadPortalData() {
   const inst = $('pInstName').value.trim();
   if (!inst) return;
-  const blob = new Blob([JSON.stringify({
-    institution: inst,
-    year: $('pSchoolYear').value,
-    submittedBy: $('pFullName').value,
-    teachersRaw: $('pTeachers').value,
-    timestamp: new Date().toISOString()
-  }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `donia_${Date.now()}.json`;
-  a.click();
+  const blob = new Blob([JSON.stringify({ institution: inst, year: $('pSchoolYear').value, submittedBy: $('pFullName').value, teachersRaw: $('pTeachers').value, timestamp: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `donia_${Date.now()}.json`; a.click();
 }
 window.downloadPortalData = downloadPortalData;
 
 function clearPortalForm() {
   if (!confirm('مسح؟')) return;
-  ['pInstName','pFullName','pPhone','pTeachers'].forEach(id => {
-    const el = $(id); if (el) el.value = '';
-  });
+  ['pInstName','pFullName','pPhone','pTeachers'].forEach(id => { const el = $(id); if (el) el.value = ''; });
 }
 window.clearPortalForm = clearPortalForm;
 
-/* ═══ Short Codes ═══ */
-function generateShortCode() {
-  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let s = '';
-  for (let i = 0; i < 6; i++) s += c.charAt(Math.floor(Math.random() * c.length));
-  return s;
-}
-function saveCodeData(code, payload) {
-  const codes = JSON.parse(localStorage.getItem(STORAGE.CODES) || '{}');
-  codes[code] = { payload, timestamp: new Date().toISOString() };
-  localStorage.setItem(STORAGE.CODES, JSON.stringify(codes));
-}
-function loadCodeData(code) {
-  const codes = JSON.parse(localStorage.getItem(STORAGE.CODES) || '{}');
-  return codes[code] ? codes[code].payload : null;
-}
+/* Short Code */
+function generateShortCode() { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += c.charAt(Math.floor(Math.random() * c.length)); return s; }
+function saveCodeData(code, payload) { const codes = JSON.parse(localStorage.getItem(STORAGE.CODES) || '{}'); codes[code] = { payload, timestamp: new Date().toISOString() }; localStorage.setItem(STORAGE.CODES, JSON.stringify(codes)); }
+function loadCodeData(code) { const codes = JSON.parse(localStorage.getItem(STORAGE.CODES) || '{}'); return codes[code] ? codes[code].payload : null; }
 
-/* ═══ Portal Modal ═══ */
+const openPortalBtnEl = $('openPortalBtn');
+if (openPortalBtnEl) openPortalBtnEl.onclick = () => $('portalModal').classList.remove('hidden');
 function closePortal() { $('portalModal').classList.add('hidden'); }
 window.closePortal = closePortal;
 
 function generateUnifiedLink() {
   const data = collectData();
-  const payload = {
-    type: 'unified', institution: data.institution, year: data.year,
-    days: data.days, periods: data.periods, duration: data.duration,
-    classes: data.classes, subjects: data.subjects, rooms: data.rooms,
-    teachers: data.teachers, constraints: getConstraints()
-  };
+  const payload = { type: 'unified', institution: data.institution, year: data.year, days: data.days, periods: data.periods, duration: data.duration, classes: data.classes, subjects: data.subjects, rooms: data.rooms, teachers: data.teachers, constraints };
   const code = generateShortCode();
   saveCodeData(code, payload);
-  showGeneratedLink(code, `${window.location.origin}${window.location.pathname}#${code}`);
+  encodePayload(payload).then(enc => showGeneratedLink(code, `${appBaseUrl()}#d=${enc}`));
   toast(`🌟 ${code}`, 'success');
 }
 window.generateUnifiedLink = generateUnifiedLink;
@@ -870,106 +724,80 @@ function generatePortalLink(type) {
   let payload = { type };
   if (type === 'basic') payload = { ...payload, institution: data.institution, year: data.year, days: data.days, periods: data.periods, duration: data.duration };
   else if (type === 'teachers') payload = { ...payload, teachers: data.teachers, classes: data.classes, subjects: data.subjects, rooms: data.rooms };
-  else if (type === 'constraints') payload = { ...payload, constraints: getConstraints() };
+  else if (type === 'constraints') payload = { ...payload, constraints };
   const code = generateShortCode();
   saveCodeData(code, payload);
-  showGeneratedLink(code, `${window.location.origin}${window.location.pathname}#${code}`);
+  encodePayload(payload).then(enc => showGeneratedLink(code, `${appBaseUrl()}#d=${enc}`));
   toast(`✅ ${code}`, 'success');
 }
 window.generatePortalLink = generatePortalLink;
 
 function showGeneratedLink(code, link) {
-  window.__currentShortCode = code;
+  currentShortCode = code;
   $('linkOutput').classList.remove('hidden');
   $('shortCode').textContent = code;
   $('generatedLink').textContent = link;
   const c = $('qrCodeContainer'); c.innerHTML = '';
-  if (typeof QRCode !== 'undefined') {
-    QRCode.toCanvas(link, { width: 180 }, (e, canvas) => { if (!e) c.appendChild(canvas); });
-  }
+  if (typeof QRCode === 'undefined') return;
+  if (link.length > 2500) { c.innerHTML = '<p style="color:#000;font-size:11px;max-width:200px">البيانات كبيرة على رمز QR. استعمل النسخ أو واتساب، أو الرمز القصير على نفس الجهاز.</p>'; return; }
+  QRCode.toCanvas(link, { width: 220, errorCorrectionLevel: 'L' }, (e, canvas) => { if (!e) c.appendChild(canvas); else c.innerHTML = '<p style="color:#000;font-size:11px">تعذر إنشاء QR لهذا الطول</p>'; });
 }
-function copyPortalLink() {
-  navigator.clipboard.writeText($('generatedLink').textContent).then(() => toast('📋', 'success')).catch(() => {});
-}
+
+function copyText(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 تم النسخ', 'success')).catch(() => { prompt('انسخ:', t); }); }
+window.copyText = copyText;
+function copyPortalLink() { copyText($('generatedLink').textContent); }
 window.copyPortalLink = copyPortalLink;
-function copyShortCode() {
-  navigator.clipboard.writeText(window.__currentShortCode).then(() => toast(`🔢 ${window.__currentShortCode}`, 'success')).catch(() => {});
-}
+function copyShortCode() { navigator.clipboard.writeText(currentShortCode).then(() => toast(`🔢 ${currentShortCode}`, 'success')); }
 window.copyShortCode = copyShortCode;
-function shareWhatsApp() {
-  window.open(`https://wa.me/?text=${encodeURIComponent(`🔗 DONIA LABS\n${window.__currentShortCode}\n${$('generatedLink').textContent}`)}`, '_blank');
-}
+function shareWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(`🔗 DONIA LABS\n${currentShortCode}\n${$('generatedLink').textContent}`)}`, '_blank'); }
 window.shareWhatsApp = shareWhatsApp;
 
-/* ═══════════════════════════════════════════════════════════
-   Constraints UI
-   ═══════════════════════════════════════════════════════════ */
-function renderAllConstraints() {
-  renderHolidays(); renderTimeBlocks(); renderTeacherRest();
-  renderSubjectRest(); renderDoublePeriods(); renderTeamTeaching();
-}
+/* Constraints */
+function saveConstraints() { localStorage.setItem(STORAGE.CONSTRAINTS, JSON.stringify(constraints)); }
+function loadConstraints() { const s = localStorage.getItem(STORAGE.CONSTRAINTS); if (s) { try { constraints = { ...constraints, ...JSON.parse(s) }; } catch {} } }
+
+function renderAllConstraints() { renderHolidays(); renderTimeBlocks(); renderTeacherRest(); renderSubjectRest(); renderDoublePeriods(); renderTeamTeaching(); }
 
 function renderHolidays() {
   const c = $('holidaysContainer'); if (!c) return;
-  const cons = getConstraints();
-  c.innerHTML = cons.holidays.map((day, i) =>
-    `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span style="color:var(--error);">🚫 ${day}</span><button onclick="removeHoliday(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`
-  ).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
+  c.innerHTML = constraints.holidays.map((day, i) => `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span style="color:var(--error);">🚫 ${day}</span><button onclick="removeHoliday(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
 }
-function removeHoliday(i) {
-  AppState.snapshot('حذف عطلة');
-  getConstraints().holidays.splice(i, 1);
-  saveConstraints(); renderHolidays();
-}
+const addHolidayBtnEl = $('addHolidayBtn');
+if (addHolidayBtnEl) addHolidayBtnEl.onclick = () => { const d = prompt('اليوم:'); if (!d || constraints.holidays.includes(d)) return; constraints.holidays.push(d); saveConstraints(); renderHolidays(); };
+function removeHoliday(i) { constraints.holidays.splice(i, 1); saveConstraints(); renderHolidays(); }
 window.removeHoliday = removeHoliday;
 
 function renderTimeBlocks() {
   const c = $('timeBlocksContainer'); if (!c) return;
-  const cons = getConstraints();
-  c.innerHTML = cons.timeBlocks.map((b, i) =>
-    `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span class="text-xs"><span style="color:var(--warn);">${b.day}</span> P${b.startPeriod}-P${b.endPeriod}</span><button onclick="removeTimeBlock(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`
-  ).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
+  c.innerHTML = constraints.timeBlocks.map((b, i) => `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span class="text-xs"><span style="color:var(--warn);">${b.day}</span> P${b.startPeriod}-P${b.endPeriod}</span><button onclick="removeTimeBlock(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
 }
-function removeTimeBlock(i) {
-  AppState.snapshot('حذف حظر');
-  getConstraints().timeBlocks.splice(i, 1);
-  saveConstraints(); renderTimeBlocks();
-}
+const addTimeBlockBtnEl = $('addTimeBlockBtn');
+if (addTimeBlockBtnEl) addTimeBlockBtnEl.onclick = () => { const d = prompt('اليوم:'); const s = parseInt(prompt('من:')); const e = parseInt(prompt('إلى:')); if (!d || !s || !e) return; constraints.timeBlocks.push({ day: d, startPeriod: s, endPeriod: e }); saveConstraints(); renderTimeBlocks(); };
+function removeTimeBlock(i) { constraints.timeBlocks.splice(i, 1); saveConstraints(); renderTimeBlocks(); }
 window.removeTimeBlock = removeTimeBlock;
 
 function renderTeacherRest() {
   const c = $('teacherRestContainer'); if (!c) return;
-  const cons = getConstraints();
-  c.innerHTML = cons.teacherRest.map((r, i) =>
-    `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span class="text-xs"><span style="color:var(--gold);">${r.teacher}</span> — <span style="color:var(--error);">${r.day}</span></span><button onclick="removeTeacherRest(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`
-  ).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
+  c.innerHTML = constraints.teacherRest.map((r, i) => `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span class="text-xs"><span style="color:var(--gold);">${r.teacher}</span> — <span style="color:var(--error);">${r.day}</span></span><button onclick="removeTeacherRest(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
 }
-function removeTeacherRest(i) {
-  AppState.snapshot('حذف راحة أستاذ');
-  getConstraints().teacherRest.splice(i, 1);
-  saveConstraints(); renderTeacherRest();
-}
+const addTeacherRestBtnEl = $('addTeacherRestBtn');
+if (addTeacherRestBtnEl) addTeacherRestBtnEl.onclick = () => { const t = prompt('الأستاذ:'); const d = prompt('اليوم:'); if (!t || !d) return; constraints.teacherRest.push({ teacher: t, day: d }); saveConstraints(); renderTeacherRest(); };
+function removeTeacherRest(i) { constraints.teacherRest.splice(i, 1); saveConstraints(); renderTeacherRest(); }
 window.removeTeacherRest = removeTeacherRest;
 
 function renderSubjectRest() {
   const c = $('subjectRestContainer'); if (!c) return;
-  const cons = getConstraints();
-  c.innerHTML = cons.subjectRest.map((r, i) =>
-    `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span class="text-xs"><span style="color:var(--accent);">${r.subject}</span> — <span style="color:var(--error);">${r.day}</span></span><button onclick="removeSubjectRest(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`
-  ).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
+  c.innerHTML = constraints.subjectRest.map((r, i) => `<div class="flex justify-between p-2 rounded-lg" style="background:var(--bg-3);"><span class="text-xs"><span style="color:var(--accent);">${r.subject}</span> — <span style="color:var(--error);">${r.day}</span></span><button onclick="removeSubjectRest(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`).join('') || '<p class="text-xs text-center" style="color:var(--text-mute);">لا توجد</p>';
 }
-function removeSubjectRest(i) {
-  AppState.snapshot('حذف راحة مادة');
-  getConstraints().subjectRest.splice(i, 1);
-  saveConstraints(); renderSubjectRest();
-}
+const addSubjectRestBtnEl = $('addSubjectRestBtn');
+if (addSubjectRestBtnEl) addSubjectRestBtnEl.onclick = () => { const s = prompt('المادة:'); const d = prompt('اليوم:'); if (!s || !d) return; constraints.subjectRest.push({ subject: s, day: d }); saveConstraints(); renderSubjectRest(); };
+function removeSubjectRest(i) { constraints.subjectRest.splice(i, 1); saveConstraints(); renderSubjectRest(); }
 window.removeSubjectRest = removeSubjectRest;
 
 function renderDoublePeriods() {
   const c = $('doublePeriodsContainer'); if (!c) return;
-  const cons = getConstraints();
   const labels = { 'all': '🔗 كل الحصص مزدوجة', 'once-per-class': '📌 حصة مزدوجة لكل فوج', 'once': '📌 حصة واحدة' };
-  c.innerHTML = cons.doublePeriods.map((item, i) => {
+  c.innerHTML = constraints.doublePeriods.map((item, i) => {
     const s = typeof item === 'string' ? item : item.subject;
     const t = typeof item === 'string' ? 'all' : (item.type || 'all');
     return `<div class="flex justify-between p-3 rounded-lg" style="background:var(--bg-3);border-right:3px solid var(--success);"><div><div class="font-bold text-sm" style="color:var(--accent);">${s}</div><div class="text-xs" style="color:var(--text-mute);">${labels[t]||t}</div></div><button onclick="removeDoublePeriod(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`;
@@ -979,19 +807,13 @@ function addDoublePeriod() {
   const s = prompt('المادة:'); if (!s) return;
   const t = prompt('النوع:\n1=كل الحصص\n2=حصة لكل فوج\n3=حصة واحدة', '1');
   const map = { '1': 'all', '2': 'once-per-class', '3': 'once' };
-  AppState.snapshot('إضافة مزدوجة');
-  getConstraints().doublePeriods.push({ subject: s, type: map[t] || 'all' });
+  constraints.doublePeriods.push({ subject: s, type: map[t] || 'all' });
   saveConstraints(); renderDoublePeriods(); toast('✅', 'success');
 }
-function removeDoublePeriod(i) {
-  AppState.snapshot('حذف مزدوجة');
-  getConstraints().doublePeriods.splice(i, 1);
-  saveConstraints(); renderDoublePeriods();
-}
+function removeDoublePeriod(i) { constraints.doublePeriods.splice(i, 1); saveConstraints(); renderDoublePeriods(); }
 function loadDefaultDoublePeriods() {
   if (!confirm('استبدال؟')) return;
-  AppState.snapshot('مزدوج افتراضي');
-  getConstraints().doublePeriods = [
+  constraints.doublePeriods = [
     { subject: 'تربية بدنية', type: 'all' },
     { subject: 'ت.بدنية', type: 'all' },
     { subject: 'رياضة', type: 'all' },
@@ -1006,8 +828,7 @@ window.loadDefaultDoublePeriods = loadDefaultDoublePeriods;
 
 function renderTeamTeaching() {
   const c = $('teamTeachingContainer'); if (!c) return;
-  const cons = getConstraints();
-  c.innerHTML = cons.teamTeaching.map((t, i) => {
+  c.innerHTML = constraints.teamTeaching.map((t, i) => {
     const type = t.type === 'double' ? '🔗 مزدوجة' : '📌 فردية';
     const apply = t.appliesTo === 'all' ? 'لكل الأفواج' : `لـ ${t.appliesTo}`;
     return `<div class="flex justify-between p-3 rounded-lg" style="background:var(--bg-3);border-right:3px solid var(--accent-2);"><div><div class="font-bold text-sm"><span style="color:var(--accent);">${t.subject1}</span><span style="color:var(--text-mute);"> + </span><span style="color:var(--accent-2);">${t.subject2}</span></div><div class="text-xs" style="color:var(--text-mute);">${type} — ${apply}</div></div><button onclick="removeTeamTeaching(${i})" class="btn-danger px-3 py-1 rounded text-xs">🗑️</button></div>`;
@@ -1018,23 +839,13 @@ function addTeamTeaching() {
   const s2 = prompt('المادة 2:'); if (!s2) return;
   const t = prompt('النوع:\n1=فردية\n2=مزدوجة', '1');
   const a = prompt('يطبق على:\nall=الكل\n4م=الرابعة\n1م=الأولى', 'all');
-  AppState.snapshot('إضافة تفويج');
-  getConstraints().teamTeaching.push({
-    subject1: s1, subject2: s2,
-    type: t === '2' ? 'double' : 'single',
-    appliesTo: a || 'all'
-  });
+  constraints.teamTeaching.push({ subject1: s1, subject2: s2, type: t === '2' ? 'double' : 'single', appliesTo: a || 'all' });
   saveConstraints(); renderTeamTeaching(); toast('✅', 'success');
 }
-function removeTeamTeaching(i) {
-  AppState.snapshot('حذف تفويج');
-  getConstraints().teamTeaching.splice(i, 1);
-  saveConstraints(); renderTeamTeaching();
-}
+function removeTeamTeaching(i) { constraints.teamTeaching.splice(i, 1); saveConstraints(); renderTeamTeaching(); }
 function loadDefaultTeamTeaching() {
   if (!confirm('استبدال؟')) return;
-  AppState.snapshot('تفويج افتراضي');
-  getConstraints().teamTeaching = [
+  constraints.teamTeaching = [
     { subject1: 'موسيقى', subject2: 'اعلام الي', type: 'single', appliesTo: 'all' },
     { subject1: 'موسيقى', subject2: 'إعلام آلي', type: 'single', appliesTo: 'all' },
     { subject1: 'إنجليزية', subject2: 'فرنسية', type: 'single', appliesTo: 'all' },
@@ -1050,9 +861,7 @@ window.loadDefaultTeamTeaching = loadDefaultTeamTeaching;
 
 function loadDefaultConstraints() {
   if (!confirm('⚠️ استبدال القيود الحالية؟')) return;
-  AppState.snapshot('قيود افتراضية');
-  const cons = getConstraints();
-  cons.subjectRest = [
+  constraints.subjectRest = [
     { subject: 'عربية', day: 'الاثنين' }, { subject: 'ت.إسلامية', day: 'الاثنين' },
     { subject: 'اجتماعيات', day: 'الأحد' },
     { subject: 'فرنسية', day: 'الثلاثاء' }, { subject: 'إنجليزية', day: 'الثلاثاء' },
@@ -1060,115 +869,90 @@ function loadDefaultConstraints() {
     { subject: 'علوم', day: 'الأربعاء' }, { subject: 'فيزياء', day: 'الأربعاء' },
     { subject: 'رياضيات', day: 'الخميس' }
   ];
-  cons.holidays = ['الجمعة', 'السبت'];
-  cons.timeBlocks = [
+  constraints.holidays = ['الجمعة', 'السبت'];
+  constraints.timeBlocks = [
     { day: 'الخميس', startPeriod: 4, endPeriod: 20 },
     { day: 'الثلاثاء', startPeriod: 5, endPeriod: 8 }
   ];
-  cons.rules = {
-    noSinglePeriod: true, noClassGaps: true, noTeacherTwoGaps: true,
-    morningPeriods: 4, eveningPeriods: 4, thursdayPeriods: 4, tuesdayMorningOnly: true
-  };
-  cons.doublePeriods = [
+  constraints.rules = { noSinglePeriod: true, noClassGaps: true, noTeacherTwoGaps: true, morningPeriods: 4, eveningPeriods: 4, thursdayPeriods: 4, tuesdayMorningOnly: true };
+  constraints.doublePeriods = [
     { subject: 'تربية بدنية', type: 'all' }, { subject: 'ت.بدنية', type: 'all' },
     { subject: 'علوم', type: 'once-per-class' }, { subject: 'فيزياء', type: 'once-per-class' }
   ];
-  cons.teamTeaching = [
+  constraints.teamTeaching = [
     { subject1: 'موسيقى', subject2: 'اعلام الي', type: 'single', appliesTo: 'all' },
     { subject1: 'إنجليزية', subject2: 'فرنسية', type: 'single', appliesTo: 'all' },
     { subject1: 'عربية', subject2: 'رياضيات', type: 'single', appliesTo: 'all' },
     { subject1: 'عربية', subject2: 'رياضيات', type: 'double', appliesTo: '4م' }
   ];
-  saveConstraints(); renderAllConstraints();
+  constraints.rules.maxTeacherPerDay = 6; constraints.rules.spreadSubjects = true;
+  saveConstraints(); renderAllConstraints(); renderRules();
   toast('✅ تم تحميل كل القواعد', 'success');
-  log(`🎛️ ${cons.subjectRest.length} مواد | ${cons.teamTeaching.length} تفويج | ${cons.doublePeriods.length} مزدوج`, 'success');
+  log(`🎛️ ${constraints.subjectRest.length} مواد | ${constraints.teamTeaching.length} تفويج | ${constraints.doublePeriods.length} مزدوج`, 'success');
 }
 window.loadDefaultConstraints = loadDefaultConstraints;
 
 function clearAllConstraints() {
   if (!confirm('مسح الكل؟')) return;
-  AppState.snapshot('مسح القيود');
-  AppState.state.constraints = {
-    holidays: [], timeBlocks: [], teacherRest: [], subjectRest: [],
-    doublePeriods: [], teamTeaching: [],
-    rules: {
-      noSinglePeriod: false, noClassGaps: false, noTeacherTwoGaps: false,
-      morningPeriods: 4, eveningPeriods: 4, thursdayPeriods: 4, tuesdayMorningOnly: false
-    }
-  };
-  saveConstraints(); renderAllConstraints(); toast('🗑️', 'info');
+  constraints = { holidays: [], timeBlocks: [], teacherRest: [], subjectRest: [], doublePeriods: [], teamTeaching: [], rules: { noSinglePeriod: false, noClassGaps: false, noTeacherTwoGaps: false, morningPeriods: 4, eveningPeriods: 4, thursdayPeriods: 4, tuesdayMorningOnly: false } };
+  saveConstraints(); renderAllConstraints(); renderRules(); toast('🗑️', 'info');
 }
 window.clearAllConstraints = clearAllConstraints;
 
-/* ═══════════════════════════════════════════════════════════
-   Steps Navigation
-   ═══════════════════════════════════════════════════════════ */
-const TOTAL_STEPS = 7;
-let currentStep = 1;
-
+/* Steps */
 function gotoStep(n) {
   if (n < 1 || n > TOTAL_STEPS) return;
   currentStep = n;
-  AppState.state.ui.currentStep = n;
-  for (let i = 1; i <= TOTAL_STEPS; i++) {
-    const el = $('step' + i);
-    if (el) el.classList.toggle('hidden', i !== currentStep);
-  }
-  $$('.step').forEach(el => {
-    const s = +el.dataset.step;
-    el.className = 'step px-4 py-2 rounded-lg text-sm cursor-pointer ' +
-      (s === currentStep ? 'step-active' : s < currentStep ? 'step-done' : 'step-idle');
-  });
+  for (let i = 1; i <= TOTAL_STEPS; i++) { const el = $('step' + i); if (el) el.classList.toggle('hidden', i !== currentStep); }
+  $$('.step').forEach(el => { const s = +el.dataset.step; el.className = 'step px-4 py-2 rounded-lg text-sm cursor-pointer ' + (s === currentStep ? 'step-active' : s < currentStep ? 'step-done' : 'step-idle'); });
   if (currentStep === 4) renderAllConstraints();
   if (currentStep === 5) updateSummary();
   if (currentStep === 6) renderTimetables();
-  updateStats();
+  const act = document.querySelector('.step.step-active'); if (act && act.scrollIntoView) act.scrollIntoView({ inline: 'center', block: 'nearest' });
+  updateStats(); autosave();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+['nextBtn','nextBtnM'].forEach(id => { const el = $(id); if (el) el.onclick = () => gotoStep(currentStep + 1); });
+['prevBtn','prevBtnM'].forEach(id => { const el = $(id); if (el) el.onclick = () => gotoStep(currentStep - 1); });
+$$('.step').forEach(el => el.onclick = () => gotoStep(+el.dataset.step));
 
-/* ═══════════════════════════════════════════════════════════
-   Stats & Counters
-   ═══════════════════════════════════════════════════════════ */
+const loadDefaultsEl = $('loadDefaults');
+if (loadDefaultsEl) loadDefaultsEl.onclick = () => {
+  $('classesInput').value = DEFAULTS.classes.join('\n');
+  $('subjectsInput').value = DEFAULTS.subjects.join('\n');
+  $('roomsInput').value = DEFAULTS.rooms.join('\n');
+  updateStats(); toast('✅', 'success');
+};
+
 function updateStats() {
   const el = $('classesInput'); if (!el) return;
   const c = (el.value || '').split('\n').filter(s => s.trim()).length;
   const s = ($('subjectsInput').value || '').split('\n').filter(s => s.trim()).length;
   const r = ($('roomsInput').value || '').split('\n').filter(s => s.trim()).length;
   const t = $$('#teachersContainer > div').length;
-  if ($('classesCount')) $('classesCount').textContent = c;
-  if ($('subjectsCount')) $('subjectsCount').textContent = s;
-  if ($('roomsCount')) $('roomsCount').textContent = r;
+  $('classesCount').textContent = c; $('subjectsCount').textContent = s; $('roomsCount').textContent = r;
   const cards = [
     { label: 'الأفواج', value: c, color: '#00E5FF', icon: '🏫' },
     { label: 'المواد', value: s, color: '#7C3AED', icon: '📚' },
     { label: 'الأساتذة', value: t, color: '#FFB800', icon: '👨‍🏫' },
     { label: 'القاعات', value: r, color: '#10B981', icon: '🚪' },
-    { label: 'الحصص', value: getTimetable().length, color: '#EF4444', icon: '📅' }
+    { label: 'الحصص', value: generatedTimetable.length, color: '#EF4444', icon: '📅' }
   ];
-  if ($('statsBar')) {
-    $('statsBar').innerHTML = cards.map(x =>
-      `<div class="stat-card"><div class="text-2xl mb-1">${x.icon}</div><p class="text-xs" style="color:var(--text-mute);">${x.label}</p><p class="text-2xl font-extrabold" style="color:${x.color};">${x.value}</p></div>`
-    ).join('');
-  }
+  $('statsBar').innerHTML = cards.map(x => `<div class="stat-card"><div class="text-2xl mb-1">${x.icon}</div><p class="text-xs" style="color:var(--text-mute);">${x.label}</p><p class="text-2xl font-extrabold" style="color:${x.color};">${x.value}</p></div>`).join('');
 }
+['classesInput','subjectsInput','roomsInput'].forEach(id => { const el = $(id); if (el) el.addEventListener('input', updateStats); });
 
-function updateSummary() {
-  const d = collectData();
-  if (!$('summaryGrid')) return;
-  $('summaryGrid').innerHTML = [
-    { l: 'الأفواج', v: d.classes.length, c: '#00E5FF' },
-    { l: 'المواد', v: d.subjects.length, c: '#7C3AED' },
-    { l: 'الأساتذة', v: d.teachers.length, c: '#FFB800' },
-    { l: 'القاعات', v: d.rooms.length, c: '#10B981' }
-  ].map(c =>
-    `<div class="stat-card"><p class="text-xs" style="color:var(--text-mute);">${c.l}</p><p class="text-2xl font-extrabold" style="color:${c.c};">${c.v}</p></div>`
-  ).join('');
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Excel Import
-   ═══════════════════════════════════════════════════════════ */
-let pendingImport = null;
+/* Excel */
+const excelUploadBtnEl = $('excelUploadBtn');
+if (excelUploadBtnEl) excelUploadBtnEl.onclick = () => $('excelInput').click();
+const excelInputEl = $('excelInput');
+if (excelInputEl) excelInputEl.onchange = (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  $('excelFileName').textContent = '📎 ' + file.name;
+  const reader = new FileReader();
+  reader.onload = (evt) => { try { const data = new Uint8Array(evt.target.result); const wb = XLSX.read(data, { type: 'array' }); processAllSheets(wb); } catch (err) { toast('❌ ' + err.message, 'error'); } };
+  reader.readAsArrayBuffer(file);
+};
 
 function processAllSheets(workbook) {
   const allTeachers = [], allClassesSet = new Set(), allSubjectsSet = new Set(), sheets = [];
@@ -1191,46 +975,43 @@ function processAllSheets(workbook) {
 function parseNewFormatSheet(rows) {
   const teachers = [], classesSet = new Set(), subjectsSet = new Set();
   let hIdx = -1;
-  const colMap = { name: 0, classes: 1, hours: 6, subject: 7, room: -1 };
-
-  for (let i = 0; i < Math.min(12, rows.length); i++) {
-    const row = rows[i].map(c => String(c || '').trim());
-    const nameIdx = row.findIndex(c => c.includes('الأستاذ') || c === 'Name' || c === 'الاسم');
-    if (nameIdx >= 0) {
-      hIdx = i;
-      colMap.name = nameIdx;
-      const clsIdx = row.findIndex(c => c.includes('الأقسام') || c === 'Classes' || c === 'الأفواج');
-      if (clsIdx >= 0) colMap.classes = clsIdx;
-      const hIdx2 = row.findIndex(c => c.includes('الحجم') || c === 'Hours' || c === 'حصص');
-      if (hIdx2 >= 0) colMap.hours = hIdx2;
-      const sIdx = row.findIndex(c => c.includes('المادة') || c === 'Subject');
-      if (sIdx >= 0) colMap.subject = sIdx;
-      const rIdx = row.findIndex(c => c.includes('القاعة') || c === 'Room');
-      if (rIdx >= 0) colMap.room = rIdx;
-      break;
-    }
-  }
+  for (let i = 0; i < Math.min(10, rows.length); i++) { if (rows[i][0] && String(rows[i][0]).includes('الأساتذة')) { hIdx = i; break; } }
   if (hIdx === -1) hIdx = 3;
-
   for (let i = hIdx + 1; i < rows.length; i++) {
     const row = rows[i];
-    const tName = String(row[colMap.name] || '').trim();
-    if (!tName || tName.includes('الجمهورية') || tName.includes('متوسطة') || tName === 'الأستاذ') continue;
-    const clsStr = String(row[colMap.classes] || '').trim();
-    const h = parseInt(row[colMap.hours]) || 0;
-    const subj = String(row[colMap.subject] || '').trim();
-    const room = colMap.room >= 0 ? String(row[colMap.room] || '').trim() : '';
+    const tName = String(row[0] || '').trim();
+    if (!tName || tName.includes('الجمهورية') || tName.includes('متوسطة')) continue;
+    const clsStr = String(row[1] || '').trim();
+    const h = parseInt(row[6]) || 0;
+    const subj = String(row[7] || '').trim();
     if (!clsStr || !subj) continue;
     const cls = expandClassesSimple(clsStr);
     cls.forEach(c => classesSet.add(c));
     subjectsSet.add(subj);
-    teachers.push({ name: tName, subject: subj, classes: cls.join(', '), hours: h, extra: 0, room });
+    teachers.push({ name: tName, subject: subj, classes: cls.join(', '), hours: h, extra: 0, room: '' });
   }
-  return {
-    teachers,
-    classes: Array.from(classesSet).sort(sortClasses),
-    subjects: Array.from(subjectsSet)
-  };
+  return { teachers, classes: Array.from(classesSet).sort(sortClasses), subjects: Array.from(subjectsSet) };
+}
+
+function expandClassesSimple(str) {
+  if (!str) return [];
+  const ci = document.getElementById('classesInput');
+  const cur = ci ? ci.value.split('\n').map(x => x.trim()).filter(Boolean) : [];
+  const all = cur.length ? cur : DEFAULTS.classes;
+  if (str.includes('كل أقسام') || str.includes('كل الأقسام')) {
+    const e = [];
+    const map = { 'الأولى': '1م', 'الاولى': '1م', 'الثانية': '2م', 'الثالثة': '3م', 'الرابعة': '4م' };
+    let matched = false;
+    for (const [k, p] of Object.entries(map)) { if (str.includes(k)) { matched = true; all.forEach(c => { if (c.startsWith(p)) e.push(c); }); } }
+    return matched ? [...new Set(e)] : [...all];
+  }
+  const n = str.replace(/---/g, ',').replace(/--/g, ',').replace(/[-–—]/g, ',').replace(/،/g, ',').replace(/\s+/g, ' ');
+  const valid = [];
+  n.split(',').map(s => s.trim()).filter(Boolean).forEach(p => {
+    const clean = p.replace(/[^\d\u0600-\u06FFم]/g, '').trim();
+    if (/^\d+م\d+$/.test(clean)) valid.push(clean);
+  });
+  return [...new Set(valid)];
 }
 
 function parseHumanSheet(rows, sheetName) {
@@ -1238,25 +1019,12 @@ function parseHumanSheet(rows, sheetName) {
   let curSubj = sheetName;
   for (let i = 0; i < Math.min(6, rows.length); i++) {
     const ne = rows[i].filter(c => String(c).trim() !== '');
-    if (ne.length === 1) {
-      const t = String(ne[0]).trim();
-      if (!['الأستاذ','الأقسام','الحجم الساعي','إستدراك'].includes(t) && t.length > 1) curSubj = t;
-    }
+    if (ne.length === 1) { const t = String(ne[0]).trim(); if (!['الأستاذ','الأقسام','الحجم الساعي','إستدراك'].includes(t) && t.length > 1) curSubj = t; }
   }
   let hIdx = -1, cT = -1, cH = -1, cE = -1, cols = [];
   for (let i = 0; i < Math.min(12, rows.length); i++) {
     const idx = rows[i].findIndex(c => String(c).trim() === 'الأستاذ');
-    if (idx >= 0) {
-      hIdx = i; cT = idx;
-      for (let k = i; k < Math.min(i + 2, rows.length); k++) {
-        rows[k].forEach((cell, j) => {
-          const c = String(cell).trim();
-          if (c.includes('الحجم') && cH === -1) cH = j;
-          if (c.includes('ستدراك') && cE === -1) cE = j;
-        });
-      }
-      break;
-    }
+    if (idx >= 0) { hIdx = i; cT = idx; for (let k = i; k < Math.min(i + 2, rows.length); k++) { rows[k].forEach((cell, j) => { const c = String(cell).trim(); if (c.includes('الحجم') && cH === -1) cH = j; if (c.includes('ستدراك') && cE === -1) cE = j; }); } break; }
   }
   if (hIdx === -1) return { teachers, classes: [], subjects: [] };
   const maxC = Math.max(...rows.slice(hIdx).map(r => r.length));
@@ -1266,67 +1034,17 @@ function parseHumanSheet(rows, sheetName) {
     const tn = String(row[cT] || '').trim();
     if (!tn || ['الأستاذ','الأقسام'].includes(tn)) continue;
     const ne = row.filter(c => String(c).trim() !== '').length;
-    if (ne <= 1) {
-      const t = String(row.find(c => String(c).trim() !== '') || '').trim();
-      if (t && !['الحجم الساعي','إستدراك'].includes(t)) { curSubj = t; subjectsSet.add(t); }
-      continue;
-    }
+    if (ne <= 1) { const t = String(row.find(c => String(c).trim() !== '') || '').trim(); if (t && !['الحجم الساعي','إستدراك'].includes(t)) { curSubj = t; subjectsSet.add(t); } continue; }
     const tc = [];
-    cols.forEach(j => {
-      const v = String(row[j] || '').trim();
-      if (/^\d+م\d+$/.test(v)) { tc.push(v); classesSet.add(v); }
-    });
+    cols.forEach(j => { const v = String(row[j] || '').trim(); if (/^\d+م\d+$/.test(v)) { tc.push(v); classesSet.add(v); } });
     if (tc.length === 0) continue;
-    teachers.push({
-      name: tn, subject: curSubj, classes: tc.join(', '),
-      hours: cH > 0 ? (parseInt(row[cH]) || 0) : 0,
-      extra: cE > 0 ? (parseInt(row[cE]) || 0) : 0,
-      room: ''
-    });
+    teachers.push({ name: tn, subject: curSubj, classes: tc.join(', '), hours: cH > 0 ? (parseInt(row[cH]) || 0) : 0, extra: cE > 0 ? (parseInt(row[cE]) || 0) : 0, room: '' });
     subjectsSet.add(curSubj);
   }
   return { teachers, classes: Array.from(classesSet), subjects: Array.from(subjectsSet) };
 }
 
-function sortClasses(a, b) {
-  const p = s => {
-    const m = String(s).match(/^(\d+)م(\d+)$/);
-    return m ? [+m[1], +m[2]] : [99, 99];
-  };
-  const [a1, a2] = p(a); const [b1, b2] = p(b);
-  return a1 - b1 || a2 - b2;
-}
-
-/* 🆕 v20: توسيع الأفواج بصيغ متعددة */
-function expandClassesSimple(str) {
-  if (!str) return [];
-  const all = DEFAULTS.classes;
-  if (str.includes('كل أقسام') || str.includes('كل الأقسام') || str.trim() === 'الكل') {
-    const e = [];
-    const map = {
-      'الأولى': '1م', 'الاولى': '1م', 'أولى': '1م',
-      'الثانية': '2م', 'ثانية': '2م',
-      'الثالثة': '3م', 'ثالثة': '3م',
-      'الرابعة': '4م', 'رابعة': '4م'
-    };
-    let matched = false;
-    for (const [k, p] of Object.entries(map)) {
-      if (str.includes(k)) {
-        matched = true;
-        all.forEach(c => { if (c.startsWith(p)) e.push(c); });
-      }
-    }
-    return matched ? [...new Set(e)] : [...all];
-  }
-  const normalized = str.replace(/[–—\-/\\،؛;]+/g, ',').replace(/\s+/g, ' ');
-  const valid = [];
-  normalized.split(',').map(s => s.trim()).filter(Boolean).forEach(part => {
-    const clean = part.replace(/[^\d\u0600-\u06FFم]/g, '').trim();
-    if (/^\d+م\d+$/.test(clean)) valid.push(clean);
-    else if (/^\d+م$/.test(clean)) all.forEach(c => { if (c.startsWith(clean)) valid.push(c); });
-  });
-  return [...new Set(valid)];
-}
+function sortClasses(a, b) { const p = s => { const m = String(s).match(/^(\d+)م(\d+)$/); return m ? [+m[1], +m[2]] : [99, 99]; }; const [a1, a2] = p(a); const [b1, b2] = p(b); return a1 - b1 || a2 - b2; }
 
 function showSheetPreview(data) {
   $('previewSummary').innerHTML = [
@@ -1334,443 +1052,266 @@ function showSheetPreview(data) {
     { label: 'الأساتذة', value: data.teachers.length, color: '#7C3AED', icon: '👨‍🏫' },
     { label: 'الأفواج', value: data.classes.length, color: '#10B981', icon: '🏫' },
     { label: 'المواد', value: data.subjects.length, color: '#FFB800', icon: '📚' }
-  ].map(c =>
-    `<div class="stat-card"><div class="text-2xl mb-1">${c.icon}</div><p class="text-xs" style="color:var(--text-mute);">${c.label}</p><p class="text-2xl font-extrabold" style="color:${c.color};">${c.value}</p></div>`
-  ).join('');
-  $('sheetsPreview').innerHTML = data.sheets.map(s =>
-    `<div class="rounded-xl p-4" style="background: var(--bg-2);"><div class="flex justify-between mb-2"><span class="font-bold">✅ ${s.name}</span><span class="text-xs" style="color:var(--text-mute);">👨‍🏫 ${s.teachers.length}</span></div><div class="flex flex-wrap gap-1">${s.teachers.slice(0, 20).map(t => `<span class="teacher-chip">${t.name} (${t.hours}h)</span>`).join('')}</div></div>`
-  ).join('');
+  ].map(c => `<div class="stat-card"><div class="text-2xl mb-1">${c.icon}</div><p class="text-xs" style="color:var(--text-mute);">${c.label}</p><p class="text-2xl font-extrabold" style="color:${c.color};">${c.value}</p></div>`).join('');
+  $('sheetsPreview').innerHTML = data.sheets.map(s => `<div class="rounded-xl p-4" style="background: var(--bg-2);"><div class="flex justify-between mb-2"><span class="font-bold">✅ ${escHtml(s.name)}</span><span class="text-xs" style="color:var(--text-mute);">👨‍🏫 ${s.teachers.length}</span></div><div class="flex flex-wrap gap-1">${s.teachers.slice(0, 20).map(t => `<span class="teacher-chip">${escHtml(t.name)} (${t.hours}h)</span>`).join('')}</div></div>`).join('');
   $('sheetPreviewModal').classList.remove('hidden');
 }
 
 function closeSheetPreview() { $('sheetPreviewModal').classList.add('hidden'); pendingImport = null; }
-window.closeSheetPreview = closeSheetPreview;
-
 function acceptSheetPreview() {
   if (!pendingImport) return;
-  AppState.snapshot('استيراد Excel');
   if (pendingImport.classes.length) $('classesInput').value = pendingImport.classes.join('\n');
   if (pendingImport.subjects.length) $('subjectsInput').value = pendingImport.subjects.join('\n');
   if (pendingImport.rooms.length) $('roomsInput').value = pendingImport.rooms.join('\n');
   renderTeachers(pendingImport.teachers);
-  AppState.state.data.classes = pendingImport.classes;
-  AppState.state.data.subjects = pendingImport.subjects;
-  AppState.state.data.rooms = pendingImport.rooms;
-  AppState.state.data.teachers = pendingImport.teachers;
-  AppState.save();
   toast(`✅ ${pendingImport.teachers.length} أستاذ`, 'success');
   closeSheetPreview(); gotoStep(2);
 }
+window.closeSheetPreview = closeSheetPreview;
 window.acceptSheetPreview = acceptSheetPreview;
 
-/* ═══════════════════════════════════════════════════════════
-   Teachers Form
-   ═══════════════════════════════════════════════════════════ */
-function renderTeachers(teachers = []) {
-  const c = $('teachersContainer'); if (!c) return;
-  c.innerHTML = '';
-  teachers.forEach(t => addTeacherRow(t));
-  updateStats();
-}
+function renderTeachers(teachers = []) { $('teachersContainer').innerHTML = ''; teachers.forEach(t => addTeacherRow(t)); updateStats(); }
 
 function addTeacherRow(t = { name: '', subject: '', classes: '', hours: 0, extra: 0, room: '' }) {
   const div = document.createElement('div');
   div.className = 'rounded-xl p-4';
   div.style.cssText = 'background: var(--bg-2); border: 1px solid var(--border);';
-  div.innerHTML = `<div class="grid md:grid-cols-3 gap-2 mb-2"><input placeholder="الأستاذ" value="${t.name}" class="t-name input-field p-2 rounded-lg text-sm" /><input placeholder="المادة" value="${t.subject}" class="t-subject input-field p-2 rounded-lg text-sm" /><input placeholder="القاعة" value="${t.room || ''}" class="t-room input-field p-2 rounded-lg text-sm" /></div><div class="grid md:grid-cols-4 gap-2"><input placeholder="الأفواج" value="${t.classes}" class="t-classes input-field p-2 rounded-lg text-sm md:col-span-2" /><input type="number" placeholder="حصص" value="${t.hours}" class="t-hours input-field p-2 rounded-lg text-sm" /><input type="number" placeholder="استدراك" value="${t.extra}" class="t-extra input-field p-2 rounded-lg text-sm" /></div><button class="mt-2 text-xs" style="color:#EF4444;background:none;border:none;cursor:pointer;">🗑️ حذف</button>`;
-  div.querySelector('button').onclick = () => { div.remove(); updateStats(); };
+  div.innerHTML = `<div class="grid md:grid-cols-3 gap-2 mb-2"><input placeholder="الأستاذ" value="${escHtml(t.name)}" class="t-name input-field p-2 rounded-lg text-sm" /><input placeholder="المادة" value="${escHtml(t.subject)}" class="t-subject input-field p-2 rounded-lg text-sm" /><input placeholder="القاعة" value="${escHtml(t.room || '')}" class="t-room input-field p-2 rounded-lg text-sm" /></div><div class="grid md:grid-cols-4 gap-2"><input placeholder="الأفواج" value="${escHtml(t.classes)}" class="t-classes input-field p-2 rounded-lg text-sm md:col-span-2" /><input type="number" placeholder="حصص" value="${+t.hours || 0}" class="t-hours input-field p-2 rounded-lg text-sm" /><input type="number" placeholder="استدراك" value="${+t.extra || 0}" class="t-extra input-field p-2 rounded-lg text-sm" /></div><button class="mt-2 text-xs" style="color:#EF4444;background:none;border:none;cursor:pointer;">🗑️ حذف</button>`;
+  div.querySelector('button').onclick = () => { div.remove(); updateStats(); autosave(); };
+  div.addEventListener('input', () => { updateStats(); autosave(); });
   $('teachersContainer').appendChild(div);
   updateStats();
 }
+const addTeacherBtnEl = $('addTeacherBtn'); if (addTeacherBtnEl) addTeacherBtnEl.onclick = () => addTeacherRow();
+const clearTeachersBtnEl = $('clearTeachersBtn'); if (clearTeachersBtnEl) clearTeachersBtnEl.onclick = () => { if (!confirm('مسح؟')) return; $('teachersContainer').innerHTML = ''; updateStats(); };
 
-/* ═══════════════════════════════════════════════════════════
-   Collect Data
-   ═══════════════════════════════════════════════════════════ */
 function collectData() {
-  const days = ($('daysInput')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
-  const classes = ($('classesInput')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const subjects = ($('subjectsInput')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const rooms = ($('roomsInput')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const days = $('daysInput').value.split(',').map(s => s.trim()).filter(Boolean);
+  const classes = $('classesInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const subjects = $('subjectsInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const rooms = $('roomsInput').value.split('\n').map(s => s.trim()).filter(Boolean);
   const teachers = [];
   $$('#teachersContainer > div').forEach(row => {
     const name = row.querySelector('.t-name').value.trim();
     if (!name) return;
-    teachers.push({
-      name,
-      subject: row.querySelector('.t-subject').value.trim(),
-      room: row.querySelector('.t-room').value.trim(),
-      classes: row.querySelector('.t-classes').value.trim(),
-      hours: +row.querySelector('.t-hours').value || 0,
-      extra: +row.querySelector('.t-extra').value || 0
-    });
+    teachers.push({ name, subject: row.querySelector('.t-subject').value.trim(), room: row.querySelector('.t-room').value.trim(), classes: row.querySelector('.t-classes').value.trim(), hours: +row.querySelector('.t-hours').value || 0, extra: +row.querySelector('.t-extra').value || 0 });
   });
-  return {
-    institution: $('instName')?.value.trim() || '',
-    wilaya: $('wilayaInput')?.value.trim() || 'الجزائر',
-    year: $('schoolYear')?.value.trim() || '',
-    days, periods: +$('periodsCount')?.value || 8,
-    duration: +$('periodDuration')?.value || 60,
-    classes, subjects, rooms, teachers
-  };
+  return { institution: $('instName').value.trim(), year: $('schoolYear').value.trim(), wilaya: ($('wilayaName')?.value || '').trim(), morningStart: $('morningStart')?.value || '08:00', afternoonStart: $('afternoonStart')?.value || '13:00', morningCount: +($('morningCount')?.value) || 4, days, periods: +$('periodsCount').value || 8, duration: +$('periodDuration').value || 60, classes, subjects, rooms, teachers };
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SOLVER — v20 Enhanced
-   ═══════════════════════════════════════════════════════════ */
-function solveTimetable(data) {
-  const { days, periods, classes, subjects, teachers } = data;
-  const D = days.length, P = periods;
-  const cons = getConstraints();
-  const rules = cons.rules || {};
+/* SOLVER — v20 */
+/* توزيع حصص الأستاذ على أفواجه: المنهاج الرسمي أولاً إن طابق المجموع، وإلا توزيع متساوٍ */
+function normSubj(s) { return String(s || '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, '').replace(/^ال/, '').trim(); }
+function subjMatch(a, b) { const x = normSubj(a), y = normSubj(b); if (!x || !y) return false; return x === y || x.includes(y) || y.includes(x); }
+function classLevel(cn) { const m = String(cn).match(/^(\d+)م/); return m ? m[1] + 'م' : ''; }
+function officialHours(subject, cn) {
+  const lv = OFFICIAL_CURRICULUM[classLevel(cn)]; if (!lv) return 0;
+  for (const [k, v] of Object.entries(lv)) if (subjMatch(k, subject)) return v;
+  return 0;
+}
+function periodsPerClass(t, clsList) {
+  const totalH = (t.hours || 0) + (t.extra || 0);
+  const map = {};
+  if (!clsList.length) return map;
+  const off = clsList.map(c => officialHours(t.subject, c));
+  const offSum = off.reduce((a, b) => a + b, 0);
+  if (off.every(v => v > 0) && (totalH === 0 || offSum === totalH)) { clsList.forEach((c, i) => map[c] = off[i]); return map; }
+  if (totalH === 0) { clsList.forEach((c, i) => map[c] = off[i] || 1); return map; }
+  const per = Math.floor(totalH / clsList.length); let rem = totalH - per * clsList.length;
+  clsList.forEach(c => { map[c] = per + (rem > 0 ? 1 : 0); if (rem > 0) rem--; });
+  return map;
+}
+function isDoubleSubject(subject) {
+  const dp = (constraints.doublePeriods || []).find(d => subjMatch(typeof d === 'string' ? d : d.subject, subject));
+  if (!dp) return null;
+  return typeof dp === 'string' ? 'all' : (dp.type || 'all');
+}
 
-  const lessons = [];
+/* يبني قائمة الدروس (للمحرك و XML والتصدير) بنفس المنطق */
+function buildLessons(data) {
+  const { classes, subjects, teachers } = data;
+  const demand = []; // {tIdx, subjIdx, subject, cn, cIdx, periods}
+  const warnings = [];
   teachers.forEach((t, tIdx) => {
-    const subjIdx = subjects.indexOf(t.subject);
-    if (subjIdx === -1) return;
+    const subjIdx = subjects.findIndex(s => s === t.subject) >= 0 ? subjects.indexOf(t.subject) : subjects.findIndex(s => subjMatch(s, t.subject));
+    if (subjIdx === -1) { warnings.push(`المادة "${t.subject}" للأستاذ ${t.name} غير موجودة في قائمة المواد`); return; }
     const clsList = expandClassesSimple(t.classes);
-    if (!clsList.length) return;
-    const totalH = (t.hours || 0) + (t.extra || 0);
-    if (totalH <= 0) return;
-    const perClass = Math.floor(totalH / clsList.length);
-    let rem = totalH - (perClass * clsList.length);
-
+    if (!clsList.length) { warnings.push(`لا توجد أفواج صالحة للأستاذ ${t.name}`); return; }
+    const per = periodsPerClass(t, clsList);
     clsList.forEach(cn => {
       const cIdx = classes.indexOf(cn);
-      if (cIdx === -1) return;
-      let count = perClass;
-      if (rem > 0) { count++; rem--; }
-      if (count === 0) count = 1;
-
-      const dpCfg = (cons.doublePeriods || []).find(dp => {
-        const dpSubj = typeof dp === 'string' ? dp : dp.subject;
-        return t.subject.includes(dpSubj) || dpSubj.includes(t.subject);
-      });
-      const isAlwaysDbl = dpCfg && (typeof dpCfg === 'string' || dpCfg.type === 'all');
-      const isOncePerCls = dpCfg && dpCfg.type === 'once-per-class';
-
-      if (isAlwaysDbl) {
-        const dc = Math.floor(count / 2), sc = count % 2;
-        for (let i = 0; i < dc; i++) lessons.push({ teacherIdx: tIdx, teacherName: t.name, subjectIdx: subjIdx, subjectName: t.subject, classIdx: cIdx, className: cn, isDouble: true, count: 1 });
-        for (let i = 0; i < sc; i++) lessons.push({ teacherIdx: tIdx, teacherName: t.name, subjectIdx: subjIdx, subjectName: t.subject, classIdx: cIdx, className: cn, isDouble: false, count: 1 });
-      } else if (isOncePerCls && count >= 2) {
-        lessons.push({ teacherIdx: tIdx, teacherName: t.name, subjectIdx: subjIdx, subjectName: t.subject, classIdx: cIdx, className: cn, isDouble: true, count: 1 });
-        for (let i = 0; i < count - 2; i++) lessons.push({ teacherIdx: tIdx, teacherName: t.name, subjectIdx: subjIdx, subjectName: t.subject, classIdx: cIdx, className: cn, isDouble: false, count: 1 });
-      } else {
-        lessons.push({ teacherIdx: tIdx, teacherName: t.name, subjectIdx: subjIdx, subjectName: t.subject, classIdx: cIdx, className: cn, isDouble: false, count });
-      }
+      if (cIdx === -1) { warnings.push(`الفوج ${cn} (${t.name}) غير موجود في قائمة الأفواج`); return; }
+      if (per[cn] > 0) demand.push({ tIdx, subjIdx, subject: subjects[subjIdx], teacherName: t.name, cn, cIdx, periods: per[cn], room: t.room || '' });
     });
   });
-
-  /* 🆕 v20: teamTeaching يطابق كل أستاذ للمادة */
-  const teamLessons = [];
-  (cons.teamTeaching || []).forEach(tt => {
-    const t1List = teachers.filter(t => t.subject === tt.subject1);
-    const t2List = teachers.filter(t => t.subject === tt.subject2);
-    if (!t1List.length || !t2List.length) return;
-    t1List.forEach(t1 => {
-      t2List.forEach(t2 => {
-        if (t1 === t2) return;
-        const c1 = expandClassesSimple(t1.classes);
-        const c2 = expandClassesSimple(t2.classes);
-        const common = c1.filter(c => c2.includes(c));
-        common.forEach(cn => {
-          if (tt.appliesTo !== 'all' && !cn.startsWith(tt.appliesTo)) return;
-          const cIdx = classes.indexOf(cn); if (cIdx === -1) return;
-          teamLessons.push({
-            classIdx: cIdx, className: cn,
-            t1: teachers.indexOf(t1), t2: teachers.indexOf(t2),
-            n1: t1.name, n2: t2.name,
-            s1: tt.subject1, s2: tt.subject2,
-            isDouble: tt.type === 'double'
-          });
-        });
-      });
+  // التفويج: يُقتطع من حصص المادتين بدل إضافتها فوقها (تصحيح v19 الذي كان يضاعف الحصص)
+  const team = [];
+  const seenRules = new Set();
+  (constraints.teamTeaching || []).forEach(tt => {
+    // تجاهل القواعد المكررة بصيغ إملائية مختلفة (اعلام الي / إعلام آلي)
+    const rk = [normSubj(tt.subject1), normSubj(tt.subject2)].sort().join('+') + '|' + (tt.type || '') + '|' + (tt.appliesTo || 'all');
+    if (seenRules.has(rk)) return; seenRules.add(rk);
+    classes.forEach((cn, cIdx) => {
+      if (tt.appliesTo && tt.appliesTo !== 'all' && !cn.startsWith(tt.appliesTo)) return;
+      const a = demand.find(d => d.cIdx === cIdx && d.periods > 0 && subjMatch(d.subject, tt.subject1));
+      const b = demand.find(d => d.cIdx === cIdx && d.periods > 0 && subjMatch(d.subject, tt.subject2) && d !== a && d.tIdx !== (a && a.tIdx));
+      if (!a || !b) return;
+      const len = tt.type === 'double' ? 2 : 1;
+      // حصة تفويج واحدة لكل قاعدة ولكل فوج (كما في v19)، تُقتطع من حصص المادتين
+      if (a.periods < len || b.periods < len) return;
+      team.push({ a: { ...a }, b: { ...b }, cIdx, cn, len }); a.periods -= len; b.periods -= len;
     });
   });
+  const lessons = [];
+  demand.forEach(d => {
+    if (d.periods <= 0) return;
+    const mode = isDoubleSubject(d.subject);
+    let dbl = 0, sgl = d.periods;
+    if (mode === 'all') { dbl = Math.floor(d.periods / 2); sgl = d.periods % 2; }
+    else if ((mode === 'once-per-class' || mode === 'once') && d.periods >= 2) { dbl = 1; sgl = d.periods - 2; }
+    for (let i = 0; i < dbl; i++) lessons.push({ ...d, len: 2 });
+    for (let i = 0; i < sgl; i++) lessons.push({ ...d, len: 1 });
+  });
+  return { demand, lessons, team, warnings };
+}
 
-  log(`📚 ${lessons.length} درس | 👥 ${teamLessons.length} تفويج`, 'info');
+function solveTimetable(data, quiet) {
+  const { days, periods } = data;
+  const D = days.length, P = periods;
+  const rules = constraints.rules || {};
+  const { lessons, team } = buildLessons(data);
+  const maxT = rules.maxTeacherPerDay || 6;
 
-  const grid = Array.from({ length: D }, () =>
-    Array.from({ length: P }, () => ({ teachers: new Set(), classes: new Set() }))
-  );
-  const schedule = [];
-  const tDayCount = {};
-  teachers.forEach((_, i) => tDayCount[i] = new Array(D).fill(0));
+  const busyT = Array.from({ length: D }, () => Array.from({ length: P }, () => new Set()));
+  const busyC = Array.from({ length: D }, () => Array.from({ length: P }, () => new Set()));
+  const tDay = {}; const subjDay = {};
+  const schedule = [], unplaced = [];
 
-  const isHoliday = d => cons.holidays.includes(d);
-  const isBlocked = (d, p) => cons.timeBlocks.some(b => b.day === d && p >= b.startPeriod && p <= b.endPeriod);
-  const isTRest = (t, d) => cons.teacherRest.some(r => r.teacher === t && r.day === d);
-  const isSRest = (s, d) => {
-    const k = String(s).trim();
-    return cons.subjectRest.some(r => {
-      const rk = r.subject.trim();
-      return (k === rk || k.includes(rk) || rk.includes(k)) && r.day === d;
-    });
+  const isHoliday = d => constraints.holidays.includes(d);
+  const isBlocked = (d, p) => constraints.timeBlocks.some(b => b.day === d && p >= b.startPeriod && p <= b.endPeriod);
+  const isTRest = (t, d) => constraints.teacherRest.some(r => r.teacher === t && r.day === d);
+  const isSRest = (s, d) => constraints.subjectRest.some(r => subjMatch(r.subject, s) && r.day === d);
+  const morning = Math.min(P, rules.morningPeriods || 4);
+  const avail = day => { const n = days[day]; if (n === 'الخميس') return Math.min(P, rules.thursdayPeriods ?? 4); if (n === 'الثلاثاء' && rules.tuesdayMorningOnly) return morning; return Math.min(P, morning + (rules.eveningPeriods ?? 4)); };
+  // لا تعبر الحصة المزدوجة فترة الغداء
+  const crossesBreak = (p, len) => len === 2 && p === morning - 1;
+
+  const items = [
+    ...team.map(t => ({ kind: 'team', ...t, tids: [t.a.tIdx, t.b.tIdx], tnames: [t.a.teacherName, t.b.teacherName], subjects: [t.a.subject, t.b.subject] })),
+    ...lessons.map(l => ({ kind: 'lesson', ...l, tids: [l.tIdx], tnames: [l.teacherName], subjects: [l.subject] }))
+  ];
+  // الأصعب أولاً: المزدوج والتفويج والأساتذة الأكثر حصصاً، مع عشوائية خفيفة
+  const load = {}; items.forEach(it => it.tids.forEach(t => load[t] = (load[t] || 0) + it.len));
+  items.forEach(it => it._k = (it.kind === 'team' ? 1000 : 0) + it.len * 100 + Math.max(...it.tids.map(t => load[t])) + Math.random() * 30);
+  items.sort((a, b) => b._k - a._k);
+
+  const fits = (it, d, p, strictSpread) => {
+    const dn = days[d], mp = avail(d);
+    if (isHoliday(dn) || p + it.len > mp || crossesBreak(p, it.len)) return false;
+    for (let k = 0; k < it.len; k++) {
+      if (isBlocked(dn, p + k + 1)) return false;
+      if (busyC[d][p + k].has(it.cIdx)) return false;
+      for (const t of it.tids) if (busyT[d][p + k].has(t)) return false;
+    }
+    for (let i = 0; i < it.tids.length; i++) {
+      if (isTRest(it.tnames[i], dn)) return false;
+      if (((tDay[it.tids[i]] || {})[d] || 0) + it.len > maxT) return false;
+    }
+    for (const s of it.subjects) {
+      if (isSRest(s, dn)) return false;
+      if (strictSpread && (subjDay[`${it.cIdx}|${normSubj(s)}|${d}`] || 0) > 0) return false;
+    }
+    return true;
   };
-  const avail = day => {
-    const n = days[day];
-    if (n === 'الخميس') return rules.thursdayPeriods || 4;
-    if (n === 'الثلاثاء' && rules.tuesdayMorningOnly) return rules.morningPeriods || 4;
-    return (rules.morningPeriods || 4) + (rules.eveningPeriods || 4);
-  };
-
-  const expanded = [];
-  lessons.forEach(l => { for (let i = 0; i < l.count; i++) expanded.push(l); });
-
-  /* 🆕 v20: ترتيب ذكي */
-  const scored = expanded.map(l => {
-    let score = 0;
-    if (l.isDouble) score += 10;
-    score += cons.subjectRest.filter(r => l.subjectName.includes(r.subject)).length * 3;
-    score += cons.teacherRest.filter(r => r.teacher === l.teacherName).length * 3;
-    return { l, score };
-  }).sort((a, b) => b.score - a.score);
-
-  let placed = 0;
-  let failed = 0;
-  const failedLessons = [];
-
-  scored.forEach(({ l: lesson }) => {
+  const spread = rules.spreadSubjects !== false;
+  items.forEach(it => {
     const slots = [];
-    for (let d = 0; d < D; d++) {
-      const mp = avail(d);
-      for (let p = 0; p < Math.min(mp, P); p++) {
-        if (lesson.isDouble && p + 1 >= mp) continue;
-        slots.push({ d, p });
-      }
-    }
-    slots.sort(() => Math.random() - 0.5);
-    let ok = false;
-    for (const { d, p } of slots) {
-      const dn = days[d], pn = p + 1;
-      if (isHoliday(dn) || isBlocked(dn, pn) || isTRest(lesson.teacherName, dn) || isSRest(lesson.subjectName, dn)) continue;
-      const cell = grid[d][p];
-      if (cell.teachers.has(lesson.teacherIdx) || cell.classes.has(lesson.classIdx)) continue;
-      if (tDayCount[lesson.teacherIdx][d] >= 6) continue;
-      if (lesson.isDouble) {
-        const nc = grid[d][p + 1];
-        if (nc.teachers.has(lesson.teacherIdx) || nc.classes.has(lesson.classIdx)) continue;
-      }
-      cell.teachers.add(lesson.teacherIdx);
-      cell.classes.add(lesson.classIdx);
-      tDayCount[lesson.teacherIdx][d]++;
-      if (lesson.isDouble) {
-        const nc = grid[d][p + 1];
-        nc.teachers.add(lesson.teacherIdx);
-        nc.classes.add(lesson.classIdx);
-        tDayCount[lesson.teacherIdx][d]++;
-      }
-      schedule.push({
-        day: d, period: p,
-        teacherIdx: lesson.teacherIdx, teacherName: lesson.teacherName,
-        subjectIdx: lesson.subjectIdx, subjectName: lesson.subjectName,
-        classIdx: lesson.classIdx, className: lesson.className,
-        isDouble: lesson.isDouble
-      });
-      placed += lesson.isDouble ? 2 : 1;
-      ok = true;
-      break;
-    }
-    if (!ok) {
-      failed += lesson.isDouble ? 2 : 1;
-      failedLessons.push(lesson);
+    for (let d = 0; d < D; d++) for (let p = 0; p < P; p++) slots.push({ d, p, r: Math.random() });
+    slots.sort((a, b) => a.r - b.r);
+    let pick = null;
+    for (const pass of (spread ? [true, false] : [false])) { pick = slots.find(s => fits(it, s.d, s.p, pass)); if (pick) break; }
+    if (!pick) { unplaced.push(it); return; }
+    const { d, p } = pick;
+    for (let k = 0; k < it.len; k++) { busyC[d][p + k].add(it.cIdx); it.tids.forEach(t => busyT[d][p + k].add(t)); }
+    it.tids.forEach(t => { tDay[t] = tDay[t] || {}; tDay[t][d] = (tDay[t][d] || 0) + it.len; });
+    it.subjects.forEach(s => { const key = `${it.cIdx}|${normSubj(s)}|${d}`; subjDay[key] = (subjDay[key] || 0) + 1; });
+    if (it.kind === 'team') {
+      schedule.push({ day: d, period: p, teacherIdx: it.a.tIdx, teacherIdx2: it.b.tIdx, teacherName: `${it.a.teacherName} + ${it.b.teacherName}`, subjectIdx: it.a.subjIdx, subjectIdx2: it.b.subjIdx, subjectName: `${it.a.subject} / ${it.b.subject}`, classIdx: it.cIdx, className: it.cn, isTeamTeaching: true, isDouble: it.len === 2 });
+    } else {
+      schedule.push({ day: d, period: p, teacherIdx: it.tIdx, teacherName: it.teacherName, subjectIdx: it.subjIdx, subjectName: it.subject, classIdx: it.cIdx, className: it.cn, isDouble: it.len === 2, room: it.room });
     }
   });
-
-  teamLessons.forEach(tt => {
-    const slots = [];
-    for (let d = 0; d < D; d++) {
-      const mp = avail(d);
-      for (let p = 0; p < Math.min(mp, P); p++) {
-        if (tt.isDouble && p + 1 >= mp) continue;
-        slots.push({ d, p });
-      }
-    }
-    slots.sort(() => Math.random() - 0.5);
-    let ok = false;
-    for (const { d, p } of slots) {
-      const dn = days[d], pn = p + 1;
-      if (isHoliday(dn) || isBlocked(dn, pn)) continue;
-      const cell = grid[d][p];
-      if (cell.classes.has(tt.classIdx) || cell.teachers.has(tt.t1) || cell.teachers.has(tt.t2)) continue;
-      if (tt.isDouble) {
-        const nc = grid[d][p + 1];
-        if (nc.classes.has(tt.classIdx) || nc.teachers.has(tt.t1) || nc.teachers.has(tt.t2)) continue;
-      }
-      cell.classes.add(tt.classIdx);
-      cell.teachers.add(tt.t1);
-      cell.teachers.add(tt.t2);
-      if (tt.isDouble) {
-        const nc = grid[d][p + 1];
-        nc.classes.add(tt.classIdx);
-        nc.teachers.add(tt.t1);
-        nc.teachers.add(tt.t2);
-      }
-      schedule.push({
-        day: d, period: p,
-        teacherIdx: tt.t1, teacherName: `${tt.n1} + ${tt.n2}`,
-        subjectIdx: -1, subjectName: `${tt.s1} / ${tt.s2}`,
-        classIdx: tt.classIdx, className: tt.className,
-        isTeamTeaching: true, isDouble: tt.isDouble
-      });
-      placed += tt.isDouble ? 2 : 1;
-      ok = true;
-      break;
-    }
-    if (!ok) { failed += tt.isDouble ? 2 : 1; failedLessons.push(tt); }
-  });
-
-  log(`✅ ${placed} حصة | ⚠️ ${failed} فشل`, failed > 0 ? 'warn' : 'success');
-  if (failedLessons.length) {
-    log(`   📋 الدروس الفاشلة: ${failedLessons.slice(0, 5).map(l => `${l.subjectName || l.s1} (${l.className || ''})`).join(', ')}${failedLessons.length > 5 ? '...' : ''}`, 'warn');
-  }
-  return { schedule, placed, failed, failedLessons };
+  const placed = schedule.reduce((a, s) => a + (s.isDouble ? 2 : 1), 0);
+  const failed = unplaced.reduce((a, u) => a + u.len, 0);
+  return { schedule, placed, failed, unplaced };
 }
 
-/* 🆕 v20: فاحص صحة الجدول */
-function checkTimetableHealth(data) {
-  const tt = getTimetable();
-  const cons = getConstraints();
-  const issues = {
-    teacherConflicts: [], classConflicts: [],
-    teacherGaps: [], classGaps: [],
-    missingHours: [], restViolations: []
-  };
-  const bySlot = {};
-  tt.forEach(l => {
-    const key = `${l.day}-${l.period}`;
-    if (!bySlot[key]) bySlot[key] = [];
-    bySlot[key].push(l);
-  });
+/* هل الحصة p (تبدأ من 0) يشغلها هذا الدرس؟ — يصلح عرض الحصة المزدوجة في خانتين */
+function occupies(s, d, p) { return s.day === d && (s.period === p || (s.isDouble && s.period + 1 === p)); }
+function involvesTeacher(s, tIdx) { return s.teacherIdx === tIdx || s.teacherIdx2 === tIdx; }
 
-  Object.entries(bySlot).forEach(([key, lessons]) => {
-    const [day, period] = key.split('-').map(Number);
-    const teachers = {}, classes = {};
-    lessons.forEach(l => {
-      if (teachers[l.teacherIdx]) {
-        issues.teacherConflicts.push({
-          teacher: l.teacherName, day, period,
-          subject1: teachers[l.teacherIdx].subjectName, subject2: l.subjectName
-        });
-      }
-      teachers[l.teacherIdx] = l;
-      if (classes[l.classIdx]) {
-        issues.classConflicts.push({
-          className: l.className, day, period,
-          subject1: classes[l.classIdx].subjectName, subject2: l.subjectName
-        });
-      }
-      classes[l.classIdx] = l;
-    });
-  });
+const generateTimetableBtnEl = $('generateTimetableBtn');
+if (generateTimetableBtnEl) generateTimetableBtnEl.onclick = () => {
+  $('logBox').innerHTML = '';
+  try {
+    const data = collectData();
+    if (!data.teachers.length) return toast('أضف أساتذة', 'error');
+    log('🧠 بدء المحرك...', 'info');
+    const b = buildLessons(data);
+    b.warnings.forEach(w => log('⚠️ ' + w, 'warn'));
+    const need = b.lessons.reduce((a, l) => a + l.len, 0) + b.team.reduce((a, t) => a + t.len, 0);
+    log(`📚 ${b.lessons.length} درس | 👥 ${b.team.length} تفويج | المطلوب ${need} حصة`, 'info');
+    let best = null;
+    for (let i = 1; i <= 30; i++) { const r = solveTimetable(data); if (!best || r.failed < best.failed) best = r; if (best.failed === 0) { log(`  🎯 محاولة ${i}: كل الحصص وُضعت`, 'success'); break; } if (i % 5 === 0) log(`  🎯 محاولة ${i}: أفضل نتيجة ${best.placed}/${need}`, 'info'); }
+    generatedTimetable = best.schedule;
+    localStorage.setItem(STORAGE.TT, JSON.stringify(generatedTimetable));
+    renderGenReport(best, b.warnings);
+    log(`✅ ${best.placed} حصة وُضعت | ⚠️ ${best.failed} لم توضع`, best.failed ? 'warn' : 'success');
+    toast(best.failed ? `⚠️ ${best.placed} وُضعت، ${best.failed} بقيت` : `🎉 ${best.placed} حصة`, best.failed ? 'warn' : 'success');
+    speak(best.failed ? `تم توليد الجدول. بقيت ${best.failed} حصة بدون مكان` : `تم توليد الجدول بنجاح. ${best.placed} حصة`);
+    generatedXML = buildFullXML(data, generatedTimetable);
+    updateStats();
+    if (!best.failed) gotoStep(6);
+  } catch (e) { log('❌ ' + e.message, 'error'); console.error(e); }
+};
 
-  const tdp = {}, cdp = {};
-  tt.forEach(l => {
-    const tk = `${l.teacherIdx}-${l.day}`, ck = `${l.classIdx}-${l.day}`;
-    if (!tdp[tk]) tdp[tk] = new Set();
-    if (!cdp[ck]) cdp[ck] = new Set();
-    tdp[tk].add(l.period); cdp[ck].add(l.period);
-  });
-
-  data.teachers.forEach((t, tIdx) => {
-    data.days.forEach((day, dIdx) => {
-      if (cons.holidays.includes(day)) return;
-      const periods = tdp[`${tIdx}-${dIdx}`];
-      if (!periods || periods.size === 0) return;
-      const sorted = [...periods].sort((a, b) => a - b);
-      const gaps = [];
-      for (let p = sorted[0] + 1; p < sorted[sorted.length - 1]; p++) {
-        if (!periods.has(p)) gaps.push(p);
-      }
-      if (gaps.length > 0) issues.teacherGaps.push({ teacher: t.name, day, periods: gaps });
-    });
-  });
-
-  data.classes.forEach((c, cIdx) => {
-    data.days.forEach((day, dIdx) => {
-      if (cons.holidays.includes(day)) return;
-      const periods = cdp[`${cIdx}-${dIdx}`];
-      if (!periods || periods.size === 0) return;
-      const sorted = [...periods].sort((a, b) => a - b);
-      const gaps = [];
-      for (let p = sorted[0] + 1; p < sorted[sorted.length - 1]; p++) {
-        if (!periods.has(p)) gaps.push(p);
-      }
-      if (gaps.length > 0) issues.classGaps.push({ className: c, day, periods: gaps });
-    });
-  });
-
-  data.teachers.forEach((t, tIdx) => {
-    const expected = (t.hours || 0) + (t.extra || 0);
-    const actual = tt.filter(l => l.teacherIdx === tIdx).reduce((sum, l) => sum + (l.isDouble ? 2 : 1), 0);
-    if (actual < expected) issues.missingHours.push({ teacher: t.name, expected, actual, missing: expected - actual });
-  });
-
-  tt.forEach(l => {
-    const dayName = data.days[l.day];
-    if (cons.teacherRest.some(r => r.teacher === l.teacherName && r.day === dayName)) {
-      issues.restViolations.push({ type: 'teacher', target: l.teacherName, day: dayName, period: l.period });
-    }
-    if (cons.subjectRest.some(r => l.subjectName.includes(r.subject) && r.day === dayName)) {
-      issues.restViolations.push({ type: 'subject', target: l.subjectName, day: dayName, period: l.period });
-    }
-  });
-
-  const totalIssues = Object.values(issues).reduce((s, arr) => s + arr.length, 0);
-  return { issues, totalIssues, healthy: totalIssues === 0 };
+function renderGenReport(best, warnings) {
+  const box = $('genReport'); if (!box) return;
+  if (!best.failed && !warnings.length) { box.classList.add('hidden'); return; }
+  const byKey = {};
+  best.unplaced.forEach(u => { const k = `${u.cn} — ${u.subjects.join(' / ')} — ${u.tnames.join(' + ')}`; byKey[k] = (byKey[k] || 0) + u.len; });
+  box.innerHTML = `<h3 class="font-bold mb-2" style="color:var(--warn)">⚠️ تقرير التوليد</h3>` +
+    (best.failed ? `<p class="text-xs mb-2">لم أجد مكاناً لـ ${best.failed} حصة. جرّب تخفيف القيود (راحات المواد، الحظر، حصص المساء) أو أعد التوليد.</p>` : '') +
+    `<ul class="warn-list">${Object.entries(byKey).map(([k, v]) => `<li>${escHtml(k)} : ${v} حصة</li>`).join('')}${warnings.map(w => `<li>${escHtml(w)}</li>`).join('')}</ul>` +
+    `<button onclick="gotoStep(6)" class="btn-primary px-4 py-2 rounded-lg text-xs mt-3">📅 عرض الجدول رغم ذلك</button>`;
+  box.classList.remove('hidden');
 }
 
-function showHealthReport() {
-  const data = collectData();
-  const report = checkTimetableHealth(data);
-  const modal = document.createElement('div');
-  modal.className = 'modal-overlay';
-  modal.style.zIndex = '70';
-  const c = report.issues;
-  modal.innerHTML = `
-    <div class="modal-content" style="max-width:700px;">
-      <div class="flex justify-between mb-4">
-        <h3 class="font-bold text-xl" style="color:${report.healthy ? 'var(--success)' : 'var(--error)'};">
-          ${report.healthy ? '✅ الجدول سليم' : '⚠️ ' + report.totalIssues + ' مشكلة'}
-        </h3>
-        <button onclick="this.closest('.modal-overlay').remove()" class="text-2xl" style="background:none;border:none;color:var(--text-mute);cursor:pointer;">✕</button>
-      </div>
-      ${c.teacherConflicts.length ? `<div class="mb-3 p-3 rounded-lg" style="background:rgba(239,68,68,.1);"><h4 class="font-bold text-sm" style="color:var(--error);">🚨 تعارض أساتذة (${c.teacherConflicts.length})</h4>${c.teacherConflicts.slice(0, 5).map(x => `<p class="text-xs">${x.teacher} — ${data.days[x.day]} P${x.period + 1} (${x.subject1} / ${x.subject2})</p>`).join('')}</div>` : ''}
-      ${c.classConflicts.length ? `<div class="mb-3 p-3 rounded-lg" style="background:rgba(239,68,68,.1);"><h4 class="font-bold text-sm" style="color:var(--error);">🚨 تعارض أفواج (${c.classConflicts.length})</h4>${c.classConflicts.slice(0, 5).map(x => `<p class="text-xs">${x.className} — ${data.days[x.day]} P${x.period + 1} (${x.subject1} / ${x.subject2})</p>`).join('')}</div>` : ''}
-      ${c.missingHours.length ? `<div class="mb-3 p-3 rounded-lg" style="background:rgba(255,184,0,.1);"><h4 class="font-bold text-sm" style="color:var(--warn);">⏰ ساعات ناقصة (${c.missingHours.length})</h4>${c.missingHours.slice(0, 5).map(x => `<p class="text-xs">${x.teacher} — ${x.actual}/${x.expected}</p>`).join('')}</div>` : ''}
-      ${c.teacherGaps.length ? `<div class="mb-3 p-3 rounded-lg" style="background:rgba(0,229,255,.1);"><h4 class="font-bold text-sm" style="color:var(--accent);">🕳️ فراغات أساتذة (${c.teacherGaps.length})</h4>${c.teacherGaps.slice(0, 5).map(x => `<p class="text-xs">${x.teacher} — ${x.day}: P${x.periods.map(p => p + 1).join(',P')}</p>`).join('')}</div>` : ''}
-      ${c.classGaps.length ? `<div class="mb-3 p-3 rounded-lg" style="background:rgba(0,229,255,.1);"><h4 class="font-bold text-sm" style="color:var(--accent);">🕳️ فراغات أفواج (${c.classGaps.length})</h4>${c.classGaps.slice(0, 5).map(x => `<p class="text-xs">${x.className} — ${x.day}: P${x.periods.map(p => p + 1).join(',P')}</p>`).join('')}</div>` : ''}
-      ${c.restViolations.length ? `<div class="mb-3 p-3 rounded-lg" style="background:rgba(255,184,0,.1);"><h4 class="font-bold text-sm" style="color:var(--warn);">🚫 انتهاكات راحات (${c.restViolations.length})</h4>${c.restViolations.slice(0, 5).map(x => `<p class="text-xs">${x.type === 'teacher' ? '👨‍🏫' : '📚'} ${x.target} — ${data.days[x.day]} P${x.period + 1}</p>`).join('')}</div>` : ''}
-      ${report.healthy ? '<p class="text-center text-lg" style="color:var(--success);">🎉 لا توجد مشاكل!</p>' : ''}
-    </div>
-  `;
-  document.body.appendChild(modal);
-}
-window.showHealthReport = showHealthReport;
+const clearTimetableBtnEl = $('clearTimetableBtn');
+if (clearTimetableBtnEl) clearTimetableBtnEl.onclick = () => { if (!confirm('مسح الجدول المولّد؟')) return; generatedTimetable = []; localStorage.removeItem(STORAGE.TT); $('genReport')?.classList.add('hidden'); updateStats(); toast('🗑️', 'info'); };
 
-/* ═══════════════════════════════════════════════════════════
-   Timetable Render
-   ═══════════════════════════════════════════════════════════ */
-let currentViewType = 'teacher';
-let viewSelectedId = 0;
+/* VIEWER — v20 */
+$$('.view-tab').forEach(tab => tab.onclick = () => { $$('.view-tab').forEach(x => x.classList.remove('active')); tab.classList.add('active'); currentViewType = tab.dataset.view; viewSelectedId = 0; renderTimetables(); });
+
+function dayHeaders(data) {
+  return data.days.map(d => { const h = constraints.holidays.includes(d); return `<th style="${h ? 'background:linear-gradient(135deg,#EF4444,#DC2626);' : ''}">${escHtml(d)}${h ? ' 🚫' : ''}</th>`; }).join('');
+}
+function updatePrintHeader(data) {
+  $('printInst').textContent = data.institution;
+  $('printYear').textContent = data.year;
+  $('printWilaya').textContent = data.wilaya || '';
+}
 
 function renderTimetables() {
   const data = collectData();
+  updatePrintHeader(data);
   const sel = $('entitySelector');
-  if (!sel) return;
-  if (currentViewType === 'teacher') {
-    sel.innerHTML = data.teachers.map((t, i) => `<button class="sel-tab ${viewSelectedId === i ? 'active' : ''}" data-id="${i}">${t.name}</button>`).join('');
-  } else if (currentViewType === 'class') {
-    sel.innerHTML = data.classes.map((c, i) => `<button class="sel-tab ${viewSelectedId === i ? 'active' : ''}" data-id="${i}">${c}</button>`).join('');
-  } else sel.innerHTML = '';
-
+  if (currentViewType === 'teacher') sel.innerHTML = `<select id="entitySelect" class="input-field p-2 rounded-lg text-sm w-full md:w-auto md:hidden">${data.teachers.map((t, i) => `<option value="${i}" ${viewSelectedId === i ? 'selected' : ''}>${escHtml(t.name)}</option>`).join('')}</select><div class="hidden md:flex flex-wrap gap-1">${data.teachers.map((t, i) => `<button class="sel-tab ${viewSelectedId === i ? 'active' : ''}" data-id="${i}">${escHtml(t.name)}</button>`).join('')}</div>`;
+  else if (currentViewType === 'class') sel.innerHTML = `<select id="entitySelect" class="input-field p-2 rounded-lg text-sm w-full md:w-auto md:hidden">${data.classes.map((c, i) => `<option value="${i}" ${viewSelectedId === i ? 'selected' : ''}>${escHtml(c)}</option>`).join('')}</select><div class="hidden md:flex flex-wrap gap-1">${data.classes.map((c, i) => `<button class="sel-tab ${viewSelectedId === i ? 'active' : ''}" data-id="${i}">${escHtml(c)}</button>`).join('')}</div>`;
+  else sel.innerHTML = '';
   $$('#entitySelector .sel-tab').forEach(b => b.onclick = () => { viewSelectedId = +b.dataset.id; renderTimetables(); });
-
-  if (!getTimetable().length) {
-    $('timetableContent').innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-mute);">⚠️ ولّد الجدول</p>';
-    $('timetableStats').innerHTML = '';
-    return;
-  }
+  const es = $('entitySelect'); if (es) es.onchange = () => { viewSelectedId = +es.value; renderTimetables(); };
+  if (!generatedTimetable.length) { $('timetableContent').innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-mute);">⚠️ ولّد الجدول</p>'; $('timetableStats').innerHTML = ''; return; }
   if (currentViewType === 'teacher') renderSingle('teacher', viewSelectedId);
   else if (currentViewType === 'class') renderSingle('class', viewSelectedId);
   else if (currentViewType === 'all-classes') renderAllClasses();
@@ -1779,44 +1320,25 @@ function renderTimetables() {
 
 function renderSingle(type, id) {
   const data = collectData();
-  const tt = getTimetable();
   const isT = type === 'teacher';
   const name = isT ? data.teachers[id]?.name : data.classes[id];
   const sub = isT ? data.teachers[id]?.subject : '';
-  const filtered = tt.filter(s => isT ? s.teacherIdx === id : s.classIdx === id);
-  $('timetableStats').innerHTML = `
-    <div class="stat-mini"><div class="label">${isT ? 'الأستاذ' : 'الفوج'}</div><div class="value" style="font-size:14px;">${name || ''}</div></div>
-    <div class="stat-mini"><div class="label">الحصص</div><div class="value">${filtered.length}</div></div>
-    <div class="stat-mini"><div class="label">المواد</div><div class="value" style="color:#7C3AED;">${new Set(filtered.map(s => s.subjectName)).size}</div></div>
-    <div class="stat-mini"><div class="label">${isT ? 'الأفواج' : 'الأساتذة'}</div><div class="value" style="color:#FFB800;">${new Set(filtered.map(s => isT ? s.className : s.teacherName)).size}</div></div>
-  `;
-  if ($('printInst')) $('printInst').textContent = data.institution;
-  if ($('printYear')) $('printYear').textContent = data.year;
-  if ($('printWilaya')) $('printWilaya').textContent = data.wilaya;
-
-  let html = `<div style="text-align:center;margin-bottom:16px;"><h2 style="font-size:20px;font-weight:900;color:var(--accent);margin:0;">${isT ? '👨‍🏫' : '🎓'} ${name || ''} ${sub ? '— ' + sub : ''}</h2></div>`;
-  html += `<table class="timetable"><thead><tr><th>الحصة</th>`;
-  data.days.forEach(d => {
-    const h = getConstraints().holidays.includes(d);
-    html += `<th style="${h ? 'background:linear-gradient(135deg,#EF4444,#DC2626);' : ''}">${d}${h ? ' 🚫' : ''}</th>`;
-  });
-  html += `</tr></thead><tbody>`;
+  const filtered = generatedTimetable.filter(s => isT ? involvesTeacher(s, id) : s.classIdx === id);
+  const periodsCount = filtered.reduce((a, s) => a + (s.isDouble ? 2 : 1), 0);
+  const times = periodTimes(data);
+  $('timetableStats').innerHTML = `<div class="stat-mini"><div class="label">${isT ? 'الأستاذ' : 'الفوج'}</div><div class="value" style="font-size:14px;">${escHtml(name || '')}</div></div><div class="stat-mini"><div class="label">الحصص</div><div class="value">${periodsCount}</div></div><div class="stat-mini"><div class="label">المواد</div><div class="value" style="color:#7C3AED;">${new Set(filtered.map(s => s.subjectName)).size}</div></div><div class="stat-mini"><div class="label">${isT ? 'الأفواج' : 'الأساتذة'}</div><div class="value" style="color:#FFB800;">${new Set(filtered.map(s => isT ? s.className : s.teacherName)).size}</div></div>`;
+  let html = `<div style="text-align:center;margin-bottom:16px;"><h2 style="font-size:20px;font-weight:900;color:var(--accent);margin:0;">${isT ? '👨‍🏫' : '🎓'} ${escHtml(name || '')} ${sub ? '— ' + escHtml(sub) : ''}</h2></div>`;
+  html += `<table class="timetable"><thead><tr><th>الحصة</th>${dayHeaders(data)}</tr></thead><tbody>`;
   for (let p = 1; p <= data.periods; p++) {
-    const timeLabel = PERIOD_TIMES[p - 1] || `P${p}`;
-    html += `<tr><td class="time-col"><div style="font-weight:800;color:var(--accent);">P${p}</div><div style="font-size:8px;">${timeLabel}</div></td>`;
+    html += `<tr><td class="time-col"><div style="font-weight:800;color:var(--accent);">P${p}</div><div style="font-size:8px;">${times[p - 1].label}</div></td>`;
     for (let d = 0; d < data.days.length; d++) {
       const dn = data.days[d];
-      if (getConstraints().holidays.includes(dn) || getConstraints().timeBlocks.some(b => b.day === dn && p >= b.startPeriod && p <= b.endPeriod)) {
-        html += `<td class="rest-cell">🚫</td>`;
-        continue;
-      }
-      const l = filtered.find(x => x.day === d && x.period === p - 1);
+      if (constraints.holidays.includes(dn) || constraints.timeBlocks.some(b => b.day === dn && p >= b.startPeriod && p <= b.endPeriod)) { html += `<td class="rest-cell">🚫</td>`; continue; }
+      const l = filtered.find(x => occupies(x, d, p - 1));
       if (l) {
-        let cls = 'lesson-cell';
-        if (l.isDouble) cls += ' doubled';
-        if (l.isTeamTeaching) cls += ' team';
+        let cls = 'lesson-cell'; if (l.isDouble) cls += ' doubled'; if (l.isTeamTeaching) cls += ' team';
         const icon = l.isDouble ? ' 🔗' : (l.isTeamTeaching ? ' 👥' : '');
-        html += `<td><div class="${cls}"><div class="lesson-subject">${l.subjectName}${icon}</div><div class="lesson-info">${isT ? l.className : l.teacherName}</div></div></td>`;
+        html += `<td><div class="${cls}"><div class="lesson-subject">${escHtml(l.subjectName)}${icon}</div><div class="lesson-info">${escHtml(isT ? l.className : l.teacherName)}</div></div></td>`;
       } else html += `<td><span class="empty-cell">—</span></td>`;
     }
     html += `</tr>`;
@@ -1825,34 +1347,25 @@ function renderSingle(type, id) {
   $('timetableContent').innerHTML = html;
 }
 
+function cellList(list) {
+  return list.map(l => {
+    const icon = l.isDouble ? '🔗' : (l.isTeamTeaching ? '👥' : '');
+    const pr = l.isDouble ? `P${l.period + 1}-${l.period + 2}` : `P${l.period + 1}`;
+    return `<div style="border-bottom:1px dashed var(--border);padding:1px 0;"><span style="color:var(--text-mute);">${pr}</span> <strong style="color:var(--accent);">${escHtml(l.subjectName)}${icon}</strong><div style="color:var(--gold);">${escHtml(l._who)}</div></div>`;
+  }).join('');
+}
+
 function renderAllClasses() {
   const data = collectData();
-  const tt = getTimetable();
-  $('timetableStats').innerHTML = `
-    <div class="stat-mini"><div class="label">الأفواج</div><div class="value">${data.classes.length}</div></div>
-    <div class="stat-mini"><div class="label">الحصص</div><div class="value" style="color:#7C3AED;">${tt.length}</div></div>
-    <div class="stat-mini"><div class="label">الأيام</div><div class="value" style="color:#FFB800;">${data.days.length}</div></div>
-    <div class="stat-mini"><div class="label">حصص/يوم</div><div class="value" style="color:#10B981;">${data.periods}</div></div>
-  `;
-  let html = `<table class="timetable"><thead><tr><th>الفوج</th>`;
-  data.days.forEach(d => {
-    const h = getConstraints().holidays.includes(d);
-    html += `<th style="${h ? 'background:linear-gradient(135deg,#EF4444,#DC2626);' : ''}">${d}${h ? ' 🚫' : ''}</th>`;
-  });
-  html += `</tr></thead><tbody>`;
+  $('timetableStats').innerHTML = `<div class="stat-mini"><div class="label">الأفواج</div><div class="value">${data.classes.length}</div></div><div class="stat-mini"><div class="label">الحصص</div><div class="value" style="color:#7C3AED;">${generatedTimetable.reduce((a, s) => a + (s.isDouble ? 2 : 1), 0)}</div></div><div class="stat-mini"><div class="label">الأيام</div><div class="value" style="color:#FFB800;">${data.days.length}</div></div><div class="stat-mini"><div class="label">حصص/يوم</div><div class="value" style="color:#10B981;">${data.periods}</div></div>`;
+  let html = `<table class="timetable"><thead><tr><th>الفوج</th>${dayHeaders(data)}</tr></thead><tbody>`;
   data.classes.forEach((cls, cIdx) => {
-    const cl = tt.filter(s => s.classIdx === cIdx);
-    html += `<tr><td style="font-weight:800;color:var(--accent);background:var(--bg-3);">${cls}</td>`;
+    const cl = generatedTimetable.filter(s => s.classIdx === cIdx);
+    html += `<tr><td style="font-weight:800;color:var(--accent);background:var(--bg-3);">${escHtml(cls)}</td>`;
     data.days.forEach((day, dIdx) => {
-      if (getConstraints().holidays.includes(day)) { html += `<td class="rest-cell">🚫</td>`; return; }
-      const dl = cl.filter(s => s.day === dIdx).sort((a, b) => a.period - b.period);
-      html += `<td style="font-size:9px;padding:2px;">`;
-      dl.forEach(l => {
-        const icon = l.isDouble ? '🔗' : (l.isTeamTeaching ? '👥' : '');
-        html += `<div style="border-bottom:1px dashed var(--border);padding:1px 0;"><strong style="color:var(--accent);">${l.subjectName}${icon}</strong><div style="color:var(--gold);">${l.teacherName}</div></div>`;
-      });
-      if (dl.length === 0) html += `<span class="empty-cell">—</span>`;
-      html += `</td>`;
+      if (constraints.holidays.includes(day)) { html += `<td class="rest-cell">🚫</td>`; return; }
+      const dl = cl.filter(s => s.day === dIdx).sort((a, b) => a.period - b.period).map(s => ({ ...s, _who: s.teacherName }));
+      html += `<td style="font-size:9px;padding:2px;">${dl.length ? cellList(dl) : '<span class="empty-cell">—</span>'}</td>`;
     });
     html += `</tr>`;
   });
@@ -1862,34 +1375,17 @@ function renderAllClasses() {
 
 function renderAllTeachers() {
   const data = collectData();
-  const tt = getTimetable();
-  $('timetableStats').innerHTML = `
-    <div class="stat-mini"><div class="label">الأساتذة</div><div class="value">${data.teachers.length}</div></div>
-    <div class="stat-mini"><div class="label">الحصص</div><div class="value" style="color:#7C3AED;">${tt.length}</div></div>
-    <div class="stat-mini"><div class="label">المواد</div><div class="value" style="color:#FFB800;">${data.subjects.length}</div></div>
-    <div class="stat-mini"><div class="label">الأيام</div><div class="value" style="color:#10B981;">${data.days.length}</div></div>
-  `;
-  let html = `<table class="timetable"><thead><tr><th>الأستاذ</th><th>المادة</th>`;
-  data.days.forEach(d => {
-    const h = getConstraints().holidays.includes(d);
-    html += `<th style="${h ? 'background:linear-gradient(135deg,#EF4444,#DC2626);' : ''}">${d}${h ? ' 🚫' : ''}</th>`;
-  });
-  html += `</tr></thead><tbody>`;
+  $('timetableStats').innerHTML = `<div class="stat-mini"><div class="label">الأساتذة</div><div class="value">${data.teachers.length}</div></div><div class="stat-mini"><div class="label">الحصص</div><div class="value" style="color:#7C3AED;">${generatedTimetable.reduce((a, s) => a + (s.isDouble ? 2 : 1), 0)}</div></div><div class="stat-mini"><div class="label">المواد</div><div class="value" style="color:#FFB800;">${data.subjects.length}</div></div><div class="stat-mini"><div class="label">الأيام</div><div class="value" style="color:#10B981;">${data.days.length}</div></div>`;
+  let html = `<table class="timetable"><thead><tr><th>الأستاذ</th><th>المادة</th>${dayHeaders(data)}</tr></thead><tbody>`;
   data.teachers.forEach((t, tIdx) => {
-    const tl = tt.filter(s => s.teacherIdx === tIdx);
-    const rd = getConstraints().teacherRest.filter(r => r.teacher === t.name).map(r => r.day);
-    html += `<tr><td style="font-weight:800;color:var(--accent);background:var(--bg-3);">${t.name}</td><td style="color:var(--gold);font-size:10px;">${t.subject}</td>`;
+    const tl = generatedTimetable.filter(s => involvesTeacher(s, tIdx));
+    const rd = constraints.teacherRest.filter(r => r.teacher === t.name).map(r => r.day);
+    html += `<tr><td style="font-weight:800;color:var(--accent);background:var(--bg-3);">${escHtml(t.name)}</td><td style="color:var(--gold);font-size:10px;">${escHtml(t.subject)}</td>`;
     data.days.forEach((day, dIdx) => {
-      if (getConstraints().holidays.includes(day)) { html += `<td class="rest-cell">🚫</td>`; return; }
+      if (constraints.holidays.includes(day)) { html += `<td class="rest-cell">🚫</td>`; return; }
       if (rd.includes(day)) { html += `<td class="rest-cell">🏠</td>`; return; }
-      const dl = tl.filter(s => s.day === dIdx).sort((a, b) => a.period - b.period);
-      html += `<td style="font-size:9px;padding:2px;">`;
-      dl.forEach(l => {
-        const icon = l.isDouble ? '🔗' : (l.isTeamTeaching ? '👥' : '');
-        html += `<div style="border-bottom:1px dashed var(--border);padding:1px 0;"><strong style="color:var(--accent);">${l.subjectName}${icon}</strong><div style="color:var(--gold);">${l.className}</div></div>`;
-      });
-      if (dl.length === 0) html += `<span class="empty-cell">—</span>`;
-      html += `</td>`;
+      const dl = tl.filter(s => s.day === dIdx).sort((a, b) => a.period - b.period).map(s => ({ ...s, _who: s.className }));
+      html += `<td style="font-size:9px;padding:2px;">${dl.length ? cellList(dl) : '<span class="empty-cell">—</span>'}</td>`;
     });
     html += `</tr>`;
   });
@@ -1897,81 +1393,298 @@ function renderAllTeachers() {
   $('timetableContent').innerHTML = html;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   XML Export
-   ═══════════════════════════════════════════════════════════ */
-let generatedXML = '';
-
-function buildFullXML(data) {
-  const { days, periods, duration, classes, subjects, rooms, teachers } = data;
-  let pX = '';
-  for (let i = 1; i <= periods; i++) {
-    const s = 8 * 60 + (i - 1) * duration, e = s + duration;
-    const f = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-    pX += `    <period name="P${i}" short="P${i}" period="${i}" starttime="${f(s)}" endtime="${f(e)}" />\n`;
+/* أوقات الحصص من الإعدادات (صباح + مساء) */
+function periodTimes(data) {
+  const toMin = v => { const m = String(v || '').match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+  const f = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const dur = data.duration || 60;
+  const ms = toMin(data.morningStart) ?? 480, as = toMin(data.afternoonStart) ?? 780;
+  const mc = data.morningCount || 4;
+  const out = [];
+  for (let i = 0; i < data.periods; i++) {
+    const s = i < mc ? ms + i * dur : Math.max(as, ms + mc * dur) + (i - mc) * dur;
+    out.push({ start: f(s), end: f(s + dur), label: `${f(s)}-${f(s + dur)}` });
   }
-  let dX = '';
-  days.forEach((d, i) => { dX += `    <daysdef name="D${i + 1}" short="D${i + 1}" days="${Math.pow(2, i)}" />\n`; });
-  let sX = '', tX = '', cX = '', rX = '';
-  subjects.forEach((s, i) => { sX += `    <subject name="S${i + 1}" short="S${i + 1}" id="${i + 1}" />\n`; });
-  teachers.forEach((t, i) => { tX += `    <teacher name="T${i + 1}" short="T${i + 1}" id="${i + 1}" />\n`; });
-  classes.forEach((c, i) => { cX += `    <class name="C${i + 1}" short="C${i + 1}" id="${i + 1}" />\n`; });
-  rooms.forEach((r, i) => { rX += `    <classroom name="R${i + 1}" short="R${i + 1}" id="${i + 1}" />\n`; });
-  let csX = '', csId = 1;
-  teachers.forEach((t, tIdx) => {
-    const sIdx = subjects.indexOf(t.subject) + 1;
-    if (sIdx === 0) return;
-    const cls = expandClassesSimple(t.classes);
-    if (!cls.length) return;
-    const per = Math.max(1, Math.ceil(((t.hours || 0) + (t.extra || 0)) / cls.length));
-    cls.forEach(cn => {
-      const cIdx = classes.indexOf(cn) + 1;
-      if (cIdx === 0) return;
-      csX += `    <classsubject id="${csId}" classid="${cIdx}" subjectid="${sIdx}" periodsperweek="${per}" teacherid="${tIdx + 1}" />\n`;
-      csId++;
-    });
-  });
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<osctime version="2023">\n  <periods>\n${pX}  </periods>\n  <daysdef>\n${dX}  </daysdef>\n  <weeksdef><weeksdef name="W1" short="W1" weeks="1" /></weeksdef>\n  <termsdef><termsdef name="T1" short="T1" terms="1" /></termsdef>\n  <subjects>\n${sX}  </subjects>\n  <teachers>\n${tX}  </teachers>\n  <classes>\n${cX}  </classes>\n  <classrooms>\n${rX}  </classrooms>\n  <classsubjects>\n${csX}  </classsubjects>\n</osctime>`;
+  return out;
 }
 
-/* (يتبع في الجزء 3) */
-    /* ═══════════════════════════════════════════════════════════
-   DONIA LABS TECH — OSCTIME AI v20.0
-   الكود الكامل — الجزء 3/3 (الأخير)
-   (Event Listeners + Backup + GitHub + Import + Init)
-   ═══════════════════════════════════════════════════════════ */
+/* EXPORTS — XML بصيغة aSc Timetables (importtype="database") */
+function xmlEsc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
+function shortName(name, max = 6) {
+  const w = String(name).trim().split(/\s+/).filter(Boolean);
+  if (w.length >= 2) return w.map(x => x[0]).join('').slice(0, max) + (w.length > max ? '' : '');
+  return String(name).slice(0, max);
+}
+function dayMask(i, n) { return Array.from({ length: n }, (_, k) => k === i ? '1' : '0').join(''); }
 
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step Navigation
-   ═══════════════════════════════════════════════════════════ */
-const nextBtnEl = $('nextBtn');
-if (nextBtnEl) nextBtnEl.onclick = () => gotoStep(currentStep + 1);
-const prevBtnEl = $('prevBtn');
-if (prevBtnEl) prevBtnEl.onclick = () => gotoStep(currentStep - 1);
-$$('.step').forEach(el => el.onclick = () => gotoStep(+el.dataset.step));
+function buildFullXML(data, timetable, withCards) {
+  const { days, periods, classes, subjects, rooms, teachers } = data;
+  const D = days.length;
+  const times = periodTimes(data);
+  const A = (o) => Object.entries(o).map(([k, v]) => `${k}="${xmlEsc(v)}"`).join(' ');
+  const L = [];
+  L.push('<?xml version="1.0" encoding="UTF-8"?>');
+  L.push(`<timetable ascttversion="2023" importtype="database" options="export:idprefix:%CHRID,import:idprefix:%TEMPID,groupstype1,decimalseparatordot,lessonsincludeclasses,lessonsincludeteachers,lessonsincludeclassrooms,lessonsincludegroups,daynumbering1" defaults="">`);
+  L.push(`  <!-- ${xmlEsc(data.institution)} — ${xmlEsc(data.year)} — DONIA LABS TECH OSCTIME AI ${APP_VERSION} -->`);
+  L.push('  <periods options="canadd,export:silent" columns="period,name,short,starttime,endtime">');
+  times.forEach((t, i) => L.push(`    <period ${A({ name: String(i + 1), short: String(i + 1), period: String(i + 1), starttime: t.start, endtime: t.end })}/>`));
+  L.push('  </periods>');
+  L.push('  <daysdefs options="canadd,canremove,canupdate,silent" columns="id,days,name,short">');
+  L.push(`    <daysdef ${A({ id: '*1', name: 'كل الأيام', short: 'X', days: days.map((_, i) => dayMask(i, D)).join(',') })}/>`);
+  const DSH = { 'الأحد': 'أح', 'الاثنين': 'إث', 'الإثنين': 'إث', 'الثلاثاء': 'ثل', 'الأربعاء': 'أر', 'الخميس': 'خم', 'الجمعة': 'جم', 'السبت': 'سب' };
+  days.forEach((d, i) => L.push(`    <daysdef ${A({ id: '*' + (i + 2), name: d, short: DSH[d] || (d.slice(0, 2) + (i + 1)), days: dayMask(i, D) })}/>`));
+  L.push('  </daysdefs>');
+  L.push('  <weeksdefs options="canadd,canremove,canupdate,silent" columns="id,weeks,name,short">');
+  L.push(`    <weeksdef ${A({ id: '*1', name: 'كل الأسابيع', short: 'All', weeks: '1' })}/>`);
+  L.push('  </weeksdefs>');
+  L.push('  <termsdefs options="canadd,canremove,canupdate,silent" columns="id,terms,name,short">');
+  L.push(`    <termsdef ${A({ id: '*1', name: 'السنة كاملة', short: 'Y', terms: '1' })}/>`);
+  L.push('  </termsdefs>');
+  L.push('  <subjects options="canadd,canupdate,silent" columns="id,name,short,partner_id">');
+  subjects.forEach((s, i) => L.push(`    <subject ${A({ id: '*S' + (i + 1), name: s, short: s.slice(0, 8), partner_id: '' })}/>`));
+  L.push('  </subjects>');
+  L.push('  <teachers options="canadd,canupdate,silent" columns="id,firstname,lastname,name,short,gender,color,email,mobile,partner_id">');
+  const usedShort = {};
+  teachers.forEach((t, i) => {
+    let sh = shortName(t.name); if (usedShort[sh]) sh = sh + (++usedShort[sh]); else usedShort[sh] = 1;
+    const parts = t.name.trim().split(/\s+/);
+    L.push(`    <teacher ${A({ id: '*T' + (i + 1), firstname: parts.slice(1).join(' '), lastname: parts[0] || '', name: t.name, short: sh, gender: '', color: '', email: '', mobile: '', partner_id: '' })}/>`);
+  });
+  L.push('  </teachers>');
+  L.push('  <classrooms options="canadd,canupdate,silent" columns="id,name,short,capacity,buildingid,partner_id">');
+  rooms.forEach((r, i) => L.push(`    <classroom ${A({ id: '*R' + (i + 1), name: r, short: r.replace(/القاعة\s*/, 'ق').slice(0, 6), capacity: '*', buildingid: '', partner_id: '' })}/>`));
+  L.push('  </classrooms>');
+  const grades = [...new Set(classes.map(c => (String(c).match(/^(\d+)/) || [])[1]).filter(Boolean))].sort();
+  L.push('  <grades options="canadd,canupdate,silent" columns="grade,name,short">');
+  grades.forEach(g => L.push(`    <grade ${A({ grade: g, name: `السنة ${g} متوسط`, short: g + 'م' })}/>`));
+  L.push('  </grades>');
+  L.push('  <classes options="canadd,canupdate,silent" columns="id,name,short,classroomids,teacherid,grade,partner_id">');
+  classes.forEach((c, i) => L.push(`    <class ${A({ id: '*C' + (i + 1), name: c, short: c, classroomids: '', teacherid: '', grade: (String(c).match(/^(\d+)/) || [])[1] || '', partner_id: '' })}/>`));
+  L.push('  </classes>');
 
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step 1 (Basic + Excel + Import Code)
-   ═══════════════════════════════════════════════════════════ */
-const excelUploadBtnEl = $('excelUploadBtn');
-if (excelUploadBtnEl) excelUploadBtnEl.onclick = () => $('excelInput').click();
+  const b = buildLessons(data);
+  const teamClasses = new Set(b.team.map(t => t.cIdx));
+  L.push('  <groups options="canadd,silent" columns="id,classid,name,entireclass,divisiontag,studentcount,studentids">');
+  classes.forEach((c, i) => {
+    L.push(`    <group ${A({ id: `*G${i + 1}`, classid: `*C${i + 1}`, name: 'القسم كاملاً', entireclass: '1', divisiontag: '0', studentcount: '', studentids: '' })}/>`);
+    if (teamClasses.has(i)) {
+      L.push(`    <group ${A({ id: `*G${i + 1}A`, classid: `*C${i + 1}`, name: 'الفوج 1', entireclass: '0', divisiontag: '1', studentcount: '', studentids: '' })}/>`);
+      L.push(`    <group ${A({ id: `*G${i + 1}B`, classid: `*C${i + 1}`, name: 'الفوج 2', entireclass: '0', divisiontag: '1', studentcount: '', studentids: '' })}/>`);
+    }
+  });
+  L.push('  </groups>');
 
-const excelInputEl = $('excelInput');
-if (excelInputEl) excelInputEl.onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  $('excelFileName').textContent = '📎 ' + file.name;
+  // درس واحد لكل (أستاذ، فوج، مادة، طول الحصة) مع عدد حصصه الأسبوعية
+  const lessonMap = new Map(); let lid = 0;
+  const roomId = name => { const i = rooms.indexOf(name); return i >= 0 ? `*R${i + 1}` : ''; };
+  const addLesson = (key, o) => { if (!lessonMap.has(key)) lessonMap.set(key, { id: `*L${++lid}`, ...o, ppw: 0 }); lessonMap.get(key).ppw += o.len; return lessonMap.get(key); };
+  b.lessons.forEach(l => addLesson(`N|${l.tIdx}|${l.cIdx}|${l.subjIdx}|${l.len}`, { classids: `*C${l.cIdx + 1}`, groupids: `*G${l.cIdx + 1}`, subjectid: `*S${l.subjIdx + 1}`, teacherids: `*T${l.tIdx + 1}`, classroomids: roomId(l.room), len: l.len }));
+  b.team.forEach(t => {
+    addLesson(`A|${t.a.tIdx}|${t.cIdx}|${t.a.subjIdx}|${t.len}`, { classids: `*C${t.cIdx + 1}`, groupids: `*G${t.cIdx + 1}A`, subjectid: `*S${t.a.subjIdx + 1}`, teacherids: `*T${t.a.tIdx + 1}`, classroomids: roomId(t.a.room), len: t.len });
+    addLesson(`B|${t.b.tIdx}|${t.cIdx}|${t.b.subjIdx}|${t.len}`, { classids: `*C${t.cIdx + 1}`, groupids: `*G${t.cIdx + 1}B`, subjectid: `*S${t.b.subjIdx + 1}`, teacherids: `*T${t.b.tIdx + 1}`, classroomids: roomId(t.b.room), len: t.len });
+  });
+  L.push('  <lessons options="canadd,silent" columns="id,classids,groupids,studentids,subjectid,periodspercard,periodsperweek,teacherids,classroomids,weeksdefid,termsdefid,daysdefid,capacity,partner_id">');
+  lessonMap.forEach(l => L.push(`    <lesson ${A({ id: l.id, classids: l.classids, groupids: l.groupids, studentids: '', subjectid: l.subjectid, periodspercard: String(l.len), periodsperweek: l.ppw.toFixed(1), teacherids: l.teacherids, classroomids: l.classroomids, weeksdefid: '*1', termsdefid: '*1', daysdefid: '*1', capacity: '*', partner_id: '' })}/>`));
+  L.push('  </lessons>');
+
+  if (withCards && timetable && timetable.length) {
+    L.push('  <cards options="canadd,silent" columns="lessonid,period,days,weeks,terms,classroomids">');
+    // بطاقة واحدة لكل وضعية (تبدأ من الحصة الأولى للمزدوجة)
+    const card = (key, s) => { const l = lessonMap.get(key); if (!l) return; L.push(`    <card ${A({ lessonid: l.id, period: String(s.period + 1), days: dayMask(s.day, D), weeks: '1', terms: '1', classroomids: l.classroomids })}/>`); };
+    timetable.forEach(s => {
+      const len = s.isDouble ? 2 : 1;
+      if (s.isTeamTeaching) { card(`A|${s.teacherIdx}|${s.classIdx}|${s.subjectIdx}|${len}`, s); card(`B|${s.teacherIdx2}|${s.classIdx}|${s.subjectIdx2}|${len}`, s); }
+      else card(`N|${s.teacherIdx}|${s.classIdx}|${s.subjectIdx}|${len}`, s);
+    });
+    L.push('  </cards>');
+  }
+  L.push('</timetable>');
+  return L.join('\n');
+}
+
+/* صفوف موحدة للتصدير (Excel/CSV) بنفس منطق المحرك */
+function exportRows(data) {
+  const out = [];
+  data.teachers.forEach(t => { const cls = expandClassesSimple(t.classes); const per = periodsPerClass(t, cls); cls.forEach(c => out.push({ teacher: t.name, subject: t.subject, cls: c, periods: per[c] || 0, room: t.room || '' })); });
+  return out;
+}
+
+const downloadExcelBtnEl = $('downloadExcelBtn');
+if (downloadExcelBtnEl) downloadExcelBtnEl.onclick = () => {
+  try {
+    const data = collectData(); if (!data.teachers.length) return toast('⚠️ أضف أساتذة', 'warn');
+    const rows = exportRows(data);
+    const wb = XLSX.utils.book_new();
+    const tD = [['Name', 'Short', 'Subject', 'Class', 'Periods']];
+    rows.forEach(r => tD.push([r.teacher, shortName(r.teacher), r.subject, r.cls, r.periods]));
+    const ws1 = XLSX.utils.aoa_to_sheet(tD); ws1['!cols'] = [{ wch: 20 }, { wch: 14 }, { wch: 22 }, { wch: 12 }, { wch: 10 }];
+    XLSX.utils.book_append_sheet(wb, ws1, 'Teachers');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Short'], ...data.classes.map(c => [c, c])]), 'Classes');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Short'], ...data.subjects.map(s => [s, s.slice(0, 10)])]), 'Subjects');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Short'], ...data.rooms.map(r => [r, r.slice(0, 12)])]), 'Rooms');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Class', 'Subject', 'Teacher', 'Periods', 'Room'], ...rows.map(r => [r.cls, r.subject, r.teacher, r.periods, r.room])]), 'Lessons');
+    XLSX.writeFile(wb, `donia_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast('📊 تم التصدير', 'success');
+  } catch (e) { log('❌ ' + e.message, 'error'); }
+};
+
+function downloadXml(withCards) {
+  try {
+    const data = collectData(); if (!data.teachers.length) return toast('⚠️ أضف أساتذة', 'warn');
+    if (withCards && !generatedTimetable.length) return toast('⚠️ ولّد الجدول أولاً', 'warn');
+    generatedXML = buildFullXML(data, generatedTimetable, withCards);
+    const blob = new Blob([generatedXML], { type: 'application/xml;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = withCards ? 'asc_timetable_with_cards.xml' : 'asc_timetable_import.xml'; a.click();
+    toast('⬇️ تم تحميل XML', 'success');
+  } catch (e) { log('❌ ' + e.message, 'error'); toast('❌ ' + e.message, 'error'); }
+}
+const downloadBtnEl = $('downloadBtn'); if (downloadBtnEl) downloadBtnEl.onclick = () => downloadXml(false);
+const downloadXmlCardsBtnEl = $('downloadXmlCardsBtn'); if (downloadXmlCardsBtnEl) downloadXmlCardsBtnEl.onclick = () => downloadXml(true);
+
+const downloadCsvBtnEl = $('downloadCsvBtn');
+if (downloadCsvBtnEl) downloadCsvBtnEl.onclick = () => {
+  try {
+    const data = collectData(); if (!data.teachers.length) return toast('⚠️ أضف أساتذة', 'warn');
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    let csv = 'Class,Subject,Teacher,Periods,Room\n';
+    exportRows(data).forEach(r => csv += [r.cls, r.subject, r.teacher, r.periods, r.room].map(q).join(',') + '\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `donia_${Date.now()}.csv`; a.click();
+    toast('📄 تم التصدير', 'success');
+  } catch (e) { log('❌ ' + e.message, 'error'); }
+};
+
+const printTimetableBtnEl = $('printTimetableBtn'); if (printTimetableBtnEl) printTimetableBtnEl.onclick = () => { if (generatedTimetable.length) window.print(); };
+const pdfTimetableBtnEl = $('pdfTimetableBtn');
+if (pdfTimetableBtnEl) pdfTimetableBtnEl.onclick = () => {
+  if (!generatedTimetable.length) return toast('لا يوجد', 'error');
+  html2pdf().set({ margin: [15, 10, 15, 10], filename: `timetable_${Date.now()}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from($('printArea')).save();
+  toast('📄', 'info');
+};
+const excelTimetableBtnEl = $('excelTimetableBtn');
+if (excelTimetableBtnEl) excelTimetableBtnEl.onclick = () => {
+  if (!generatedTimetable.length) return toast('لا يوجد', 'error');
+  const data = collectData();
+  const wb = XLSX.utils.book_new();
+  const times = periodTimes(data);
+  const all = [['اليوم','الحصة','التوقيت','الأستاذ','المادة','الفوج','مزدوجة']];
+  [...generatedTimetable].sort((a,b)=>a.day-b.day||a.period-b.period).forEach(s => { for (let k = 0; k < (s.isDouble ? 2 : 1); k++) all.push([data.days[s.day], `P${s.period+1+k}`, times[s.period+k]?.label || '', s.teacherName, s.subjectName, s.className, s.isDouble ? 'نعم' : '']); });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(all), 'الكل');
+  // ورقة لكل فوج بشكل شبكة
+  data.classes.forEach((c, cIdx) => {
+    const grid = [['الحصة', ...data.days]];
+    for (let p = 0; p < data.periods; p++) grid.push([`P${p+1} ${times[p].label}`, ...data.days.map((_, d) => { const l = generatedTimetable.find(x => x.classIdx === cIdx && occupies(x, d, p)); return l ? `${l.subjectName} — ${l.teacherName}` : ''; })]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(grid), String(c).replace(/[\\/?*\[\]:]/g, '').slice(0, 31) || ('C' + (cIdx+1)));
+  });
+  XLSX.writeFile(wb, `timetables_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('📊', 'success');
+};
+const fullscreenBtnEl = $('fullscreenBtn');
+if (fullscreenBtnEl) fullscreenBtnEl.onclick = () => { const el = $('printArea'); if (!document.fullscreenElement) el.requestFullscreen().catch(() => toast('غير مدعوم', 'warn')); else document.exitFullscreen(); };
+
+function updateSummary() {
+  const d = collectData();
+  $('summaryGrid').innerHTML = [
+    { l: 'الأفواج', v: d.classes.length, c: '#00E5FF' },
+    { l: 'المواد', v: d.subjects.length, c: '#7C3AED' },
+    { l: 'الأساتذة', v: d.teachers.length, c: '#FFB800' },
+    { l: 'القاعات', v: d.rooms.length, c: '#10B981' }
+  ].map(c => `<div class="stat-card"><p class="text-xs" style="color:var(--text-mute);">${c.l}</p><p class="text-2xl font-extrabold" style="color:${c.c};">${c.v}</p></div>`).join('');
+}
+
+/* BACKUP */
+const backupBtnEl = $('backupBtn'); if (backupBtnEl) backupBtnEl.onclick = () => $('backupModal').classList.remove('hidden');
+function closeBackup() { $('backupModal').classList.add('hidden'); }
+window.closeBackup = closeBackup;
+
+function exportBackup() {
+  const data = collectData();
+  const backup = { version: APP_VERSION, timestamp: new Date().toISOString(), data, constraints, timetable: generatedTimetable };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `donia_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+  toast('💾', 'success');
+}
+window.exportBackup = exportBackup;
+
+function exportBackupExcel() {
+  const data = collectData();
+  const wb = XLSX.utils.book_new();
+  const tD = [['الاسم','المادة','الأفواج','الحصص','استدراك']];
+  data.teachers.forEach(t => tD.push([t.name, t.subject, t.classes, t.hours, t.extra]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tD), 'الأساتذة');
+  XLSX.writeFile(wb, `backup_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('📊', 'success');
+}
+window.exportBackupExcel = exportBackupExcel;
+
+const restoreInputEl = $('restoreInput');
+if (restoreInputEl) restoreInputEl.onchange = (e) => {
+  const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = (evt) => {
     try {
-      const data = new Uint8Array(evt.target.result);
-      const wb = XLSX.read(data, { type: 'array' });
-      processAllSheets(wb);
+      const backup = JSON.parse(evt.target.result);
+      if (!backup.data) throw new Error('ملف غير صالح');
+      if (backup.data.classes) $('classesInput').value = backup.data.classes.join('\n');
+      if (backup.data.subjects) $('subjectsInput').value = backup.data.subjects.join('\n');
+      if (backup.data.rooms) $('roomsInput').value = backup.data.rooms.join('\n');
+      if (backup.data.teachers) renderTeachers(backup.data.teachers);
+      if (backup.data.institution) $('instName').value = backup.data.institution;
+      if (backup.data.year) $('schoolYear').value = backup.data.year;
+      applyBasic(backup.data);
+      if (backup.constraints) { constraints = backup.constraints; saveConstraints(); renderAllConstraints(); }
+      if (backup.timetable) { generatedTimetable = backup.timetable; localStorage.setItem(STORAGE.TT, JSON.stringify(generatedTimetable)); }
+      updateStats();
+      $('backupStatus').textContent = '✅';
+      toast('📤', 'success');
+      closeBackup();
     } catch (err) { toast('❌ ' + err.message, 'error'); }
   };
-  reader.readAsArrayBuffer(file);
+  reader.readAsText(file);
 };
 
+/* GITHUB */
+const githubBtnEl = $('githubBtn');
+if (githubBtnEl) githubBtnEl.onclick = () => { $('githubModal').classList.remove('hidden'); loadGithubConfig(); };
+function closeGithub() { $('githubModal').classList.add('hidden'); }
+window.closeGithub = closeGithub;
+
+function loadGithubConfig() {
+  const c = JSON.parse(localStorage.getItem(STORAGE.GITHUB) || '{}');
+  if (c.user) $('ghUser').value = c.user;
+  if (c.repo) $('ghRepo').value = c.repo;
+  if (c.token) $('ghToken').value = c.token;
+  if (c.path) $('ghPath').value = c.path;
+}
+
+function saveGithubConfig() {
+  const c = { user: $('ghUser').value.trim(), repo: $('ghRepo').value.trim(), token: $('ghToken').value.trim(), path: $('ghPath').value.trim() || 'data/backup.json' };
+  localStorage.setItem(STORAGE.GITHUB, JSON.stringify(c));
+  $('githubStatus').textContent = '✅';
+  toast('💾', 'success');
+}
+window.saveGithubConfig = saveGithubConfig;
+
+async function syncToGitHub() {
+  const c = JSON.parse(localStorage.getItem(STORAGE.GITHUB) || '{}');
+  if (!c.user || !c.repo || !c.token) { $('githubStatus').textContent = '❌'; return; }
+  $('githubStatus').textContent = '⏳';
+  const data = collectData();
+  const backup = { version: APP_VERSION, timestamp: new Date().toISOString(), data, constraints, timetable: generatedTimetable };
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(backup, null, 2))));
+  const url = `https://api.github.com/repos/${c.user}/${c.repo}/contents/${c.path}`;
+  try {
+    let sha = null;
+    try { const r = await fetch(url, { headers: { 'Authorization': `token ${c.token}` } }); if (r.ok) { const e = await r.json(); sha = e.sha; } } catch {}
+    const body = { message: `💾 Backup ${new Date().toISOString()}`, content, ...(sha ? { sha } : {}) };
+    const r = await fetch(url, { method: 'PUT', headers: { 'Authorization': `token ${c.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.ok) { $('githubStatus').textContent = '✅'; toast('☁️', 'success'); }
+    else { $('githubStatus').textContent = '❌'; }
+  } catch (e) { $('githubStatus').textContent = '❌'; toast('❌ ' + e.message, 'error'); }
+}
+window.syncToGitHub = syncToGitHub;
+
+/* IMPORT */
 const importFromCodeBtnEl = $('importFromCodeBtn');
 if (importFromCodeBtnEl) importFromCodeBtnEl.onclick = () => {
   const code = $('importCodeInput').value.trim().toUpperCase();
@@ -1982,642 +1695,287 @@ if (importFromCodeBtnEl) importFromCodeBtnEl.onclick = () => {
   toast('✅', 'success');
 };
 
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step 2 (Defaults)
-   ═══════════════════════════════════════════════════════════ */
-const loadDefaultsEl = $('loadDefaults');
-if (loadDefaultsEl) loadDefaultsEl.onclick = () => {
-  AppState.snapshot('تحميل الافتراضي');
-  $('classesInput').value = DEFAULTS.classes.join('\n');
-  $('subjectsInput').value = DEFAULTS.subjects.join('\n');
-  $('roomsInput').value = DEFAULTS.rooms.join('\n');
-  AppState.state.data.classes = DEFAULTS.classes;
-  AppState.state.data.subjects = DEFAULTS.subjects;
-  AppState.state.data.rooms = DEFAULTS.rooms;
-  AppState.save();
-  updateStats();
-  toast('✅', 'success');
-};
-
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step 3 (Teachers)
-   ═══════════════════════════════════════════════════════════ */
-const addTeacherBtnEl = $('addTeacherBtn');
-if (addTeacherBtnEl) addTeacherBtnEl.onclick = () => addTeacherRow();
-
-const clearTeachersBtnEl = $('clearTeachersBtn');
-if (clearTeachersBtnEl) clearTeachersBtnEl.onclick = () => {
-  if (!confirm('مسح؟')) return;
-  AppState.snapshot('مسح الأساتذة');
-  $('teachersContainer').innerHTML = '';
-  AppState.state.data.teachers = [];
-  AppState.save();
-  updateStats();
-};
-
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step 4 (Constraints Add)
-   ═══════════════════════════════════════════════════════════ */
-const addHolidayBtnEl = $('addHolidayBtn');
-if (addHolidayBtnEl) addHolidayBtnEl.onclick = () => {
-  const d = prompt('اليوم:');
-  if (!d || getConstraints().holidays.includes(d)) return;
-  AppState.snapshot('إضافة عطلة');
-  getConstraints().holidays.push(d);
-  saveConstraints(); renderHolidays();
-};
-
-const addTimeBlockBtnEl = $('addTimeBlockBtn');
-if (addTimeBlockBtnEl) addTimeBlockBtnEl.onclick = () => {
-  const d = prompt('اليوم:');
-  const s = parseInt(prompt('من:'));
-  const e = parseInt(prompt('إلى:'));
-  if (!d || !s || !e) return;
-  AppState.snapshot('إضافة حظر');
-  getConstraints().timeBlocks.push({ day: d, startPeriod: s, endPeriod: e });
-  saveConstraints(); renderTimeBlocks();
-};
-
-const addTeacherRestBtnEl = $('addTeacherRestBtn');
-if (addTeacherRestBtnEl) addTeacherRestBtnEl.onclick = () => {
-  const t = prompt('الأستاذ:');
-  const d = prompt('اليوم:');
-  if (!t || !d) return;
-  AppState.snapshot('إضافة راحة أستاذ');
-  getConstraints().teacherRest.push({ teacher: t, day: d });
-  saveConstraints(); renderTeacherRest();
-};
-
-const addSubjectRestBtnEl = $('addSubjectRestBtn');
-if (addSubjectRestBtnEl) addSubjectRestBtnEl.onclick = () => {
-  const s = prompt('المادة:');
-  const d = prompt('اليوم:');
-  if (!s || !d) return;
-  AppState.snapshot('إضافة راحة مادة');
-  getConstraints().subjectRest.push({ subject: s, day: d });
-  saveConstraints(); renderSubjectRest();
-};
-
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step 5 (Generate)
-   ═══════════════════════════════════════════════════════════ */
-const generateTimetableBtnEl = $('generateTimetableBtn');
-if (generateTimetableBtnEl) generateTimetableBtnEl.onclick = () => {
-  $('logBox').innerHTML = '';
-  try {
-    const data = collectData();
-    if (!data.teachers.length) return toast('أضف أساتذة', 'error');
-    AppState.snapshot('قبل التوليد');
-    log('🧠 بدء المحرك...', 'info');
-    const cons = getConstraints();
-    log(`📋 ${cons.subjectRest.length} مادة | ${cons.teamTeaching.length} تفويج | ${cons.doublePeriods.length} مزدوج`, 'info');
-    let best = null;
-    for (let i = 1; i <= 10; i++) {
-      const r = solveTimetable(data);
-      if (!best || r.placed > best.placed) best = r;
-      log(`  🎯 محاولة ${i}: ${r.placed} حصة`, 'info');
-    }
-    setTimetable(best.schedule);
-    const health = checkTimetableHealth(data);
-    if (health.healthy) {
-      log(`🎉 الجدول سليم 100%!`, 'success');
-      toast(`🎉 ${best.placed} حصة — سليم`, 'success');
-    } else {
-      log(`⚠️ ${health.totalIssues} مشكلة — راجع "فحص الجدول"`, 'warn');
-      toast(`⚠️ ${best.placed} حصة (${health.totalIssues} مشكلة)`, 'warn');
-    }
-    generatedXML = buildFullXML(data);
-    updateStats();
-    gotoStep(6);
-  } catch (e) {
-    log('❌ ' + e.message, 'error');
-    toast('❌ ' + e.message, 'error');
-  }
-};
-
-const clearTimetableBtnEl = $('clearTimetableBtn');
-if (clearTimetableBtnEl) clearTimetableBtnEl.onclick = () => {
-  if (!confirm('مسح الجدول؟')) return;
-  AppState.snapshot('مسح الجدول');
-  setTimetable([]);
-  updateStats();
-  toast('🗑️', 'info');
-};
-
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step 6 (Views + Export)
-   ═══════════════════════════════════════════════════════════ */
-$$('.view-tab').forEach(tab => tab.onclick = () => {
-  $$('.view-tab').forEach(x => x.classList.remove('active'));
-  tab.classList.add('active');
-  currentViewType = tab.dataset.view;
-  viewSelectedId = 0;
-  AppState.state.ui.currentViewType = currentViewType;
-  AppState.state.ui.viewSelectedId = 0;
-  renderTimetables();
-});
-
-const printTimetableBtnEl = $('printTimetableBtn');
-if (printTimetableBtnEl) printTimetableBtnEl.onclick = () => {
-  if (getTimetable().length) window.print();
-};
-
-const pdfTimetableBtnEl = $('pdfTimetableBtn');
-if (pdfTimetableBtnEl) pdfTimetableBtnEl.onclick = () => {
-  if (!getTimetable().length) return toast('لا يوجد جدول', 'error');
-  html2pdf().set({
-    margin: [15, 10, 15, 10],
-    filename: `timetable_${Date.now()}.pdf`,
-    html2canvas: { scale: 2 },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-  }).from($('printArea')).save();
-  toast('📄 جاري التوليد...', 'info');
-};
-
-const excelTimetableBtnEl = $('excelTimetableBtn');
-if (excelTimetableBtnEl) excelTimetableBtnEl.onclick = () => {
-  if (!getTimetable().length) return toast('لا يوجد جدول', 'error');
-  const data = collectData();
-  const tt = getTimetable();
-  const wb = XLSX.utils.book_new();
-  const all = [['اليوم', 'الحصة', 'الأستاذ', 'المادة', 'الفوج']];
-  tt.forEach(s => all.push([
-    data.days[s.day], `P${s.period + 1}`,
-    s.teacherName, s.subjectName, s.className
-  ]));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(all), 'الكل');
-  XLSX.writeFile(wb, `timetables_${new Date().toISOString().slice(0, 10)}.xlsx`);
-  toast('📊', 'success');
-};
-
-const healthBtnEl = $('healthBtn');
-if (healthBtnEl) healthBtnEl.onclick = () => {
-  if (!getTimetable().length) return toast('ولّد الجدول أولاً', 'warn');
-  showHealthReport();
-};
-
-const fullscreenBtnEl = $('fullscreenBtn');
-if (fullscreenBtnEl) fullscreenBtnEl.onclick = () => {
-  const el = $('printArea');
-  if (!document.fullscreenElement) {
-    el.requestFullscreen().catch(() => toast('غير مدعوم', 'warn'));
-  } else {
-    document.exitFullscreen();
-  }
-};
-
-/* ═══════════════════════════════════════════════════════════
-   Event Listeners — Step 7 (Export)
-   ═══════════════════════════════════════════════════════════ */
-const downloadExcelBtnEl = $('downloadExcelBtn');
-if (downloadExcelBtnEl) downloadExcelBtnEl.onclick = () => {
-  try {
-    const data = collectData();
-    if (!data.teachers.length) return toast('⚠️ أضف أساتذة', 'warn');
-    const wb = XLSX.utils.book_new();
-    const tD = [['Name', 'Short', 'Subject', 'Class', 'Periods']];
-    data.teachers.forEach(t => {
-      const cls = expandClassesSimple(t.classes);
-      const per = Math.max(1, Math.ceil(((t.hours || 0) + (t.extra || 0)) / (cls.length || 1)));
-      cls.forEach(c => tD.push([t.name, t.name.slice(0, 12), t.subject, c, per]));
-    });
-    const ws1 = XLSX.utils.aoa_to_sheet(tD);
-    ws1['!cols'] = [{ wch: 20 }, { wch: 14 }, { wch: 22 }, { wch: 12 }, { wch: 10 }];
-    XLSX.utils.book_append_sheet(wb, ws1, 'Teachers');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Short'], ...data.classes.map(c => [c, c])]), 'Classes');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Short'], ...data.subjects.map(s => [s, s.slice(0, 10)])]), 'Subjects');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Short'], ...data.rooms.map(r => [r, r.slice(0, 12)])]), 'Rooms');
-    const lD = [['Class', 'Subject', 'Teacher', 'Periods', 'Room']];
-    data.teachers.forEach(t => {
-      const cls = expandClassesSimple(t.classes);
-      const per = Math.max(1, Math.ceil(((t.hours || 0) + (t.extra || 0)) / (cls.length || 1)));
-      cls.forEach(c => lD.push([c, t.subject, t.name, per, t.room || '']));
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lD), 'Lessons');
-    XLSX.writeFile(wb, `donia_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    toast('📊', 'success');
-  } catch (e) { log('❌ ' + e.message, 'error'); }
-};
-
-const downloadBtnEl = $('downloadBtn');
-if (downloadBtnEl) downloadBtnEl.onclick = () => {
-  try {
-    const data = collectData();
-    if (!data.teachers.length) return toast('⚠️ أضف أساتذة', 'warn');
-    generatedXML = buildFullXML(data);
-    const blob = new Blob([generatedXML], { type: 'application/xml;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'timetable_import.xml';
-    a.click();
-    toast('⬇️', 'success');
-  } catch (e) { log('❌ ' + e.message, 'error'); }
-};
-
-const downloadCsvBtnEl = $('downloadCsvBtn');
-if (downloadCsvBtnEl) downloadCsvBtnEl.onclick = () => {
-  try {
-    const data = collectData();
-    if (!data.teachers.length) return toast('⚠️ أضف أساتذة', 'warn');
-    let csv = 'Class,Subject,Teacher,Periods,Room\n';
-    data.teachers.forEach(t => {
-      const cls = expandClassesSimple(t.classes);
-      const per = Math.max(1, Math.ceil(((t.hours || 0) + (t.extra || 0)) / (cls.length || 1)));
-      cls.forEach(c => csv += `${c},${t.subject},${t.name},${per},${t.room || ''}\n`);
-    });
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `donia_${Date.now()}.csv`;
-    a.click();
-    toast('📄', 'success');
-  } catch (e) { log('❌ ' + e.message, 'error'); }
-};
-
-/* ═══════════════════════════════════════════════════════════
-   Header Buttons
-   ═══════════════════════════════════════════════════════════ */
-const themeToggleEl = $('themeToggle');
-if (themeToggleEl) themeToggleEl.onclick = () => {
-  const cur = document.documentElement.getAttribute('data-theme');
-  applyTheme(cur === 'dark' ? 'light' : 'dark');
-};
-
-const openPortalBtnEl = $('openPortalBtn');
-if (openPortalBtnEl) openPortalBtnEl.onclick = () => $('portalModal').classList.remove('hidden');
-
-const backupBtnEl = $('backupBtn');
-if (backupBtnEl) backupBtnEl.onclick = () => $('backupModal').classList.remove('hidden');
-
-const githubBtnEl = $('githubBtn');
-if (githubBtnEl) githubBtnEl.onclick = () => {
-  $('githubModal').classList.remove('hidden');
-  loadGithubConfig();
-};
-
-const undoBtnEl = $('undoBtn');
-if (undoBtnEl) undoBtnEl.onclick = () => {
-  if (AppState.undo()) {
-    refreshUIFromState();
-    toast('↩️ تراجع', 'info');
-  } else toast('لا يوجد تراجع', 'warn');
-};
-
-const redoBtnEl = $('redoBtn');
-if (redoBtnEl) redoBtnEl.onclick = () => {
-  if (AppState.redo()) {
-    refreshUIFromState();
-    toast('↪️ إعادة', 'info');
-  } else toast('لا يوجد إعادة', 'warn');
-};
-
-/* ═══════════════════════════════════════════════════════════
-   Backup Modal
-   ═══════════════════════════════════════════════════════════ */
-function closeBackup() { $('backupModal').classList.add('hidden'); }
-window.closeBackup = closeBackup;
-
-function exportBackup() {
-  const backup = AppState.exportFull();
-  backup.constraints = getConstraints();
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `donia_backup_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  toast('💾 تم التصدير', 'success');
-}
-window.exportBackup = exportBackup;
-
-function exportBackupExcel() {
-  const data = collectData();
-  const wb = XLSX.utils.book_new();
-  const tD = [['الاسم', 'المادة', 'الأفواج', 'الحصص', 'استدراك', 'القاعة']];
-  data.teachers.forEach(t => tD.push([t.name, t.subject, t.classes, t.hours, t.extra, t.room]));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tD), 'الأساتذة');
-  const cD = [['الأفواج']];
-  data.classes.forEach(c => cD.push([c]));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cD), 'الأفواج');
-  XLSX.writeFile(wb, `backup_${new Date().toISOString().slice(0, 10)}.xlsx`);
-  toast('📊', 'success');
-}
-window.exportBackupExcel = exportBackupExcel;
-
-function resetApp() {
-  if (!confirm('⚠️ إعادة تعيين كاملة — ستفقد كل البيانات!\n\nهل أنت متأكد؟')) return;
-  if (!confirm('تأكيد أخير؟')) return;
-  AppState.reset();
-  location.reload();
-}
-window.resetApp = resetApp;
-
-const restoreInputEl = $('restoreInput');
-if (restoreInputEl) restoreInputEl.onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (evt) => {
-    try {
-      const backup = JSON.parse(evt.target.result);
-      AppState.importFull(backup);
-      refreshUIFromState();
-      $('backupStatus').textContent = '✅ تم الاسترجاع';
-      toast('📤 تم الاسترجاع', 'success');
-      closeBackup();
-    } catch (err) {
-      $('backupStatus').textContent = '❌ ' + err.message;
-      toast('❌ ' + err.message, 'error');
-    }
-  };
-  reader.readAsText(file);
-};
-
-/* ═══════════════════════════════════════════════════════════
-   GitHub Modal
-   ═══════════════════════════════════════════════════════════ */
-function closeGithub() { $('githubModal').classList.add('hidden'); }
-window.closeGithub = closeGithub;
-
-function loadGithubConfig() {
-  const c = JSON.parse(localStorage.getItem(STORAGE.GITHUB) || '{}');
-  if (c.user && $('ghUser')) $('ghUser').value = c.user;
-  if (c.repo && $('ghRepo')) $('ghRepo').value = c.repo;
-  if (c.token && $('ghToken')) $('ghToken').value = c.token;
-  if (c.path && $('ghPath')) $('ghPath').value = c.path;
-}
-
-function saveGithubConfig() {
-  const c = {
-    user: $('ghUser').value.trim(),
-    repo: $('ghRepo').value.trim(),
-    token: $('ghToken').value.trim(),
-    path: $('ghPath').value.trim() || 'data/backup.json'
-  };
-  localStorage.setItem(STORAGE.GITHUB, JSON.stringify(c));
-  $('githubStatus').textContent = '✅ محفوظ';
-  toast('💾', 'success');
-}
-window.saveGithubConfig = saveGithubConfig;
-
-async function syncToGitHub() {
-  const c = JSON.parse(localStorage.getItem(STORAGE.GITHUB) || '{}');
-  if (!c.user || !c.repo || !c.token) {
-    $('githubStatus').textContent = '❌ إعدادات ناقصة';
-    return;
-  }
-  $('githubStatus').textContent = '⏳ جاري المزامنة...';
-  const backup = AppState.exportFull();
-  const content = btoa(unescape(encodeURIComponent(JSON.stringify(backup, null, 2))));
-  const url = `https://api.github.com/repos/${c.user}/${c.repo}/contents/${c.path}`;
-  try {
-    let sha = null;
-    try {
-      const r = await fetch(url, { headers: { 'Authorization': `token ${c.token}` } });
-      if (r.ok) { const e = await r.json(); sha = e.sha; }
-    } catch {}
-    const body = {
-      message: `💾 Backup ${new Date().toISOString()}`,
-      content,
-      ...(sha ? { sha } : {})
-    };
-    const r = await fetch(url, {
-      method: 'PUT',
-      headers: { 'Authorization': `token ${c.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    if (r.ok) {
-      $('githubStatus').textContent = '✅ تمت المزامنة';
-      toast('☁️ تمت المزامنة', 'success');
-    } else {
-      const err = await r.json().catch(() => ({}));
-      $('githubStatus').textContent = '❌ ' + (err.message || r.status);
-      toast('❌ فشل المزامنة', 'error');
-    }
-  } catch (e) {
-    $('githubStatus').textContent = '❌ ' + e.message;
-    toast('❌ ' + e.message, 'error');
-  }
-}
-window.syncToGitHub = syncToGitHub;
-
-/* ═══════════════════════════════════════════════════════════
-   Import from URL / Code
-   ═══════════════════════════════════════════════════════════ */
-function applyPayload(p) {
-  AppState.snapshot('استيراد بيانات');
-  if (p.type === 'basic' || p.type === 'unified') {
-    if (p.institution && $('instName')) $('instName').value = p.institution;
-    if (p.year && $('schoolYear')) $('schoolYear').value = p.year;
-    if (p.days && $('daysInput')) $('daysInput').value = p.days.join(', ');
-    if (p.periods && $('periodsCount')) $('periodsCount').value = p.periods;
-    if (p.duration && $('periodDuration')) $('periodDuration').value = p.duration;
-    AppState.state.meta.institution = p.institution || AppState.state.meta.institution;
-    AppState.state.meta.year = p.year || AppState.state.meta.year;
-    AppState.state.meta.days = p.days || AppState.state.meta.days;
-    AppState.state.meta.periods = p.periods || AppState.state.meta.periods;
-    AppState.state.meta.duration = p.duration || AppState.state.meta.duration;
-  }
-  if (p.type === 'teachers' || p.type === 'unified') {
-    if (p.classes && $('classesInput')) $('classesInput').value = p.classes.join('\n');
-    if (p.subjects && $('subjectsInput')) $('subjectsInput').value = p.subjects.join('\n');
-    if (p.rooms && $('roomsInput')) $('roomsInput').value = p.rooms.join('\n');
-    if (p.teachers) {
-      renderTeachers(p.teachers);
-      AppState.state.data.teachers = p.teachers;
-    }
-    AppState.state.data.classes = p.classes || AppState.state.data.classes;
-    AppState.state.data.subjects = p.subjects || AppState.state.data.subjects;
-    AppState.state.data.rooms = p.rooms || AppState.state.data.rooms;
-  }
-  if (p.type === 'constraints' || p.type === 'unified') {
-    if (p.constraints) {
-      AppState.state.constraints = {
-        ...DEFAULT_STATE.constraints,
-        ...p.constraints,
-        rules: { ...DEFAULT_STATE.constraints.rules, ...(p.constraints.rules || {}) }
-      };
-      renderAllConstraints();
-    }
-  }
-  AppState.save();
-  updateStats();
-  toast('✅ تم الاستيراد', 'success');
-  gotoStep(2);
-}
-
 function checkURLForImport() {
   const hash = window.location.hash.replace('#', '').toUpperCase();
-  if (hash && /^[A-Z0-9]{6}$/.test(hash)) {
-    const p = loadCodeData(hash);
-    if (p) {
-      log(`📥 استيراد تلقائي: ${hash}`, 'info');
-      applyPayload(p);
+  const params = new URLSearchParams(window.location.search);
+  const enc = params.get('import');
+  const raw = window.location.hash.replace('#', '');
+  if (raw.startsWith('d=')) {
+    decodePayload(raw.slice(2)).then(p => {
+      if (!p) return toast('❌ الرابط تالف', 'error');
+      if (!confirm(`📥 استيراد بيانات ${p.institution ? '"' + p.institution + '"' : ''} من الرابط؟`)) return;
+      log('📥 استيراد من رابط', 'info'); applyPayload(p);
       window.history.replaceState({}, '', window.location.pathname);
-      return;
-    }
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Refresh UI from State (after Undo/Redo/Import)
-   ═══════════════════════════════════════════════════════════ */
-function refreshUIFromState() {
-  const s = AppState.state;
-  if ($('instName')) $('instName').value = s.meta.institution || '';
-  if ($('wilayaInput')) $('wilayaInput').value = s.meta.wilaya || 'الجزائر';
-  if ($('schoolYear')) $('schoolYear').value = s.meta.year || '';
-  if ($('periodsCount')) $('periodsCount').value = s.meta.periods || 8;
-  if ($('periodDuration')) $('periodDuration').value = s.meta.duration || 60;
-  if ($('daysInput')) $('daysInput').value = (s.meta.days || []).join(', ');
-  if ($('classesInput')) $('classesInput').value = (s.data.classes || []).join('\n');
-  if ($('subjectsInput')) $('subjectsInput').value = (s.data.subjects || []).join('\n');
-  if ($('roomsInput')) $('roomsInput').value = (s.data.rooms || []).join('\n');
-  if (s.data.teachers) renderTeachers(s.data.teachers);
-  renderAllConstraints();
-  updateStats();
-  if (s.timetable?.length && currentStep === 6) renderTimetables();
-  updateSummary();
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Keyboard Shortcuts
-   ═══════════════════════════════════════════════════════════ */
-document.addEventListener('keydown', (e) => {
-  /* Ctrl/Cmd + Z = Undo */
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
-    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
-    e.preventDefault();
-    if (AppState.undo()) { refreshUIFromState(); toast('↩️ تراجع', 'info'); }
-  }
-  /* Ctrl/Cmd + Y or Shift+Z = Redo */
-  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
-    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
-    e.preventDefault();
-    if (AppState.redo()) { refreshUIFromState(); toast('↪️ إعادة', 'info'); }
-  }
-  /* Ctrl/Cmd + S = Save */
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-    e.preventDefault();
-    AppState.save();
-    toast('💾 تم الحفظ', 'success');
-  }
-  /* Escape = close modals */
-  if (e.key === 'Escape') {
-    ['portalModal','backupModal','githubModal','sheetPreviewModal'].forEach(id => {
-      const el = $(id);
-      if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
     });
-  }
-});
-
-/* ═══════════════════════════════════════════════════════════
-   Auto-save input listeners (mark dirty)
-   ═══════════════════════════════════════════════════════════ */
-['classesInput','subjectsInput','roomsInput'].forEach(id => {
-  const el = $(id);
-  if (el) el.addEventListener('input', () => {
-    AppState.state.dirty = true;
-    AppState._updateIndicator('dirty');
-    updateStats();
-  });
-});
-
-['instName','wilayaInput','schoolYear','periodsCount','periodDuration','daysInput'].forEach(id => {
-  const el = $(id);
-  if (el) el.addEventListener('input', () => {
-    AppState.state.dirty = true;
-    AppState._updateIndicator('dirty');
-  });
-});
-
-/* ═══════════════════════════════════════════════════════════
-   DOMContentLoaded — Init
-   ═══════════════════════════════════════════════════════════ */
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.dynamicYear').forEach(el => el.textContent = CURRENT_YEAR);
-
-  /* Portal mode */
-  if (isVisitorPortal()) {
-    const hash = window.location.hash.replace('#', '').toUpperCase();
-    if (hash && /^[A-Z0-9]{6}$/.test(hash)) {
-      const payload = loadCodeData(hash);
-      if (payload) fillPortalFromPayload(payload);
-    }
-    applyTheme(localStorage.getItem(STORAGE.THEME) || localStorage.getItem(STORAGE.LEGACY_THEME) || 'dark');
     return;
   }
-
-  /* App mode */
-  applyTheme(localStorage.getItem(STORAGE.THEME) || localStorage.getItem(STORAGE.LEGACY_THEME) || 'dark');
-
-  /* Load state */
-  AppState.load();
-  AppState.startAutoSave();
-  const state = AppState.state;
-
-  /* Version badges */
-  if ($('versionBadge')) $('versionBadge').textContent = `${APP_VERSION} (${BUILD_TIME})`;
-  if ($('footerVersion')) $('footerVersion').textContent = APP_VERSION;
-
-  /* Fill UI from state */
-  if ($('instName')) $('instName').value = state.meta.institution || 'متوسطة العقيد سي الحواس';
-  if ($('wilayaInput')) $('wilayaInput').value = state.meta.wilaya || 'الجزائر';
-  if ($('schoolYear')) $('schoolYear').value = state.meta.year || '2024-2025';
-  if ($('periodsCount')) $('periodsCount').value = state.meta.periods || 8;
-  if ($('periodDuration')) $('periodDuration').value = state.meta.duration || 60;
-  if ($('daysInput')) $('daysInput').value = (state.meta.days || ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس']).join(', ');
-
-  /* First-time defaults */
-  if (!state.data.classes?.length) {
-    state.data.classes = DEFAULTS.classes;
-    state.data.subjects = DEFAULTS.subjects;
-    state.data.rooms = DEFAULTS.rooms;
-    AppState.save();
+  if (hash && /^[A-Z0-9]{6}$/.test(hash)) {
+    const p = loadCodeData(hash);
+    if (p) { log(`📥 ${hash}`, 'info'); applyPayload(p); window.history.replaceState({}, '', window.location.pathname); return; }
+    toast('⚠️ هذا الرمز محفوظ على جهاز آخر. اطلب الرابط الكامل', 'warn');
   }
-  if ($('classesInput')) $('classesInput').value = state.data.classes.join('\n');
-  if ($('subjectsInput')) $('subjectsInput').value = state.data.subjects.join('\n');
-  if ($('roomsInput')) $('roomsInput').value = state.data.rooms.join('\n');
+}
 
-  /* Teachers */
-  if (state.data.teachers?.length) renderTeachers(state.data.teachers);
-
-  /* Constraints */
-  renderAllConstraints();
-  updateStats();
-  updateSummary();
-
-  /* Restore view type */
-  if (state.ui.currentViewType) {
-    currentViewType = state.ui.currentViewType;
-    viewSelectedId = state.ui.viewSelectedId || 0;
-    $$('.view-tab').forEach(x => {
-      x.classList.toggle('active', x.dataset.view === currentViewType);
-    });
+function applyPayload(p) {
+  if (p.type === 'basic' || p.type === 'unified') {
+    if (p.institution) $('instName').value = p.institution;
+    if (p.year) $('schoolYear').value = p.year;
+    if (p.days) $('daysInput').value = p.days.join(', ');
+    if (p.periods) $('periodsCount').value = p.periods;
+    if (p.duration) $('periodDuration').value = p.duration;
+    applyBasic(p);
   }
-
-  /* URL import */
-  checkURLForImport();
-
-  /* Timetable restore */
-  if (state.timetable?.length) {
-    log(`📅 تم استرجاع جدول (${state.timetable.length} حصة)`, 'info');
+  if (p.type === 'teachers' || p.type === 'unified') {
+    if (p.classes) $('classesInput').value = p.classes.join('\n');
+    if (p.subjects) $('subjectsInput').value = p.subjects.join('\n');
+    if (p.rooms) $('roomsInput').value = p.rooms.join('\n');
+    if (p.teachers) {
+      if (p.type === 'teachers' && p.submittedBy && $$('#teachersContainer > div').length && confirm(`إضافة إسناد "${p.submittedBy}" إلى القائمة الحالية؟ (إلغاء = استبدال)`)) p.teachers.forEach(t => addTeacherRow(t));
+      else renderTeachers(p.teachers);
+    }
   }
-
-  /* Buttons state */
-  AppState._updateButtons();
-  AppState._updateIndicator(state.dirty ? 'dirty' : 'saved');
-
-  /* Welcome logs */
-  log(`✅ ${APP_VERSION} جاهز`, 'success');
-  log(`🎛️ الخطوة 4: "تحميل القيود الافتراضية"`, 'info');
-  log(`📚 المنهاج الرسمي محمّل (${Object.keys(OFFICIAL_CURRICULUM).length} مستويات)`, 'info');
-  if (localStorage.getItem(STORAGE.STATE)) {
-    log(`💾 تم استرجاع الحالة تلقائياً`, 'success');
+  if (p.type === 'constraints' || p.type === 'unified') {
+    if (p.constraints) { constraints = p.constraints; saveConstraints(); renderAllConstraints(); }
   }
-  log(`⌨️ اختصارات: Ctrl+Z (تراجع) · Ctrl+Y (إعادة) · Ctrl+S (حفظ)`, 'info');
+  if (p.constraints && p.constraints.rules) renderRules();
+  updateStats(); autosave();
+  toast('✅ تم الاستيراد', 'success');
+  gotoStep(p.type === 'teachers' ? 3 : 2);
+}
 
-  /* Sync changes indicator */
-  AppState.subscribe(() => {
-    AppState._updateButtons();
+/* ═══════════ v20: أدوات مشتركة ═══════════ */
+function closeModal(id) { $(id).classList.add('hidden'); }
+window.closeModal = closeModal;
+function appBaseUrl() { return `${window.location.origin}${window.location.pathname}`; }
+
+function b64urlFromBytes(bytes) { let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function bytesFromB64url(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function streamBytes(bytes, stream) { const r = new Blob([bytes]).stream().pipeThrough(stream); return new Uint8Array(await new Response(r).arrayBuffer()); }
+/* البيانات داخل الرابط نفسه (مضغوطة) فتعمل على أي جهاز — v19 كان يحفظها في متصفح المرسل فقط */
+async function encodePayload(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream !== 'undefined') { try { return 'z' + b64urlFromBytes(await streamBytes(bytes, new CompressionStream('deflate-raw'))); } catch {} }
+  return 'j' + b64urlFromBytes(bytes);
+}
+async function decodePayload(s) {
+  try {
+    const kind = s[0], bytes = bytesFromB64url(s.slice(1));
+    const raw = kind === 'z' ? await streamBytes(bytes, new DecompressionStream('deflate-raw')) : bytes;
+    return JSON.parse(new TextDecoder().decode(raw));
+  } catch (e) { console.error(e); return null; }
+}
+
+/* إدخال نصي: "الاسم | المادة | الأفواج | الحصص" (يقبل أيضاً الفاصلة المنقوطة أو التبويب) */
+function parseTeacherText(text) {
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    line = line.trim(); if (!line) return;
+    let parts = line.split(/\s*[|؛;\t]\s*/);
+    if (parts.length < 2) return;
+    const [name, subject, classes = '', hours = '0', extra = '0'] = parts;
+    out.push({ name: name.trim(), subject: (subject || '').trim(), classes: (classes || '').replace(/،/g, ',').trim(), hours: parseInt(String(hours).replace(/[^\d]/g, '')) || 0, extra: parseInt(String(extra).replace(/[^\d]/g, '')) || 0, room: '' });
   });
-});
+  return out;
+}
+window.parseTeacherText = parseTeacherText;
+function addParsedTeachers(list, source) {
+  if (!list.length) return toast('⚠️ لم أتعرف على أي سطر. الصيغة: الاسم | المادة | الأفواج | الحصص', 'warn');
+  list.forEach(t => addTeacherRow(t));
+  // إضافة المواد والأفواج الجديدة تلقائياً
+  const subj = $('subjectsInput'), cls = $('classesInput');
+  const ss = new Set(subj.value.split('\n').map(x => x.trim()).filter(Boolean));
+  const cs = new Set(cls.value.split('\n').map(x => x.trim()).filter(Boolean));
+  let addS = 0, addC = 0;
+  list.forEach(t => { if (t.subject && ![...ss].some(x => subjMatch(x, t.subject))) { ss.add(t.subject); addS++; } expandClassesSimple(t.classes).forEach(c => { if (!cs.has(c)) { cs.add(c); addC++; } }); });
+  subj.value = [...ss].join('\n'); cls.value = [...cs].sort(sortClasses).join('\n');
+  updateStats(); autosave();
+  toast(`✅ ${list.length} أستاذ (${source})${addS ? ` + ${addS} مادة` : ''}${addC ? ` + ${addC} فوج` : ''}`, 'success');
+}
+const parseTextBtnEl = $('parseTextBtn');
+if (parseTextBtnEl) parseTextBtnEl.onclick = () => addParsedTeachers(parseTeacherText($('freeTextInput').value), 'محلي');
+
+function applyBasic(p) {
+  if (!p) return;
+  if (p.wilaya && $('wilayaName')) $('wilayaName').value = p.wilaya;
+  if (p.morningStart && $('morningStart')) $('morningStart').value = p.morningStart;
+  if (p.afternoonStart && $('afternoonStart')) $('afternoonStart').value = p.afternoonStart;
+  if (p.morningCount && $('morningCount')) $('morningCount').value = p.morningCount;
+  if (p.days && $('daysInput')) $('daysInput').value = p.days.join(', ');
+  if (p.periods && $('periodsCount')) $('periodsCount').value = p.periods;
+  if (p.duration && $('periodDuration')) $('periodDuration').value = p.duration;
+}
+
+/* حفظ تلقائي — v19 كان يفقد الإسناد عند إعادة تحميل الصفحة */
+let __autosaveT;
+function autosave() {
+  if (isVisitorPortal() || !$('instName')) return;
+  clearTimeout(__autosaveT);
+  __autosaveT = setTimeout(() => { try { const d = collectData(); localStorage.setItem(STORAGE.BASIC, JSON.stringify(d)); } catch {} }, 400);
+}
+function restoreAutosave() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE.BASIC) || 'null'); if (!d) return;
+    if (d.institution) $('instName').value = d.institution;
+    if (d.year) $('schoolYear').value = d.year;
+    applyBasic(d);
+    if (d.classes?.length) $('classesInput').value = d.classes.join('\n');
+    if (d.subjects?.length) $('subjectsInput').value = d.subjects.join('\n');
+    if (d.rooms?.length) $('roomsInput').value = d.rooms.join('\n');
+    if (d.teachers?.length) renderTeachers(d.teachers);
+  } catch {}
+}
+['instName','schoolYear','wilayaName','morningStart','afternoonStart','morningCount','daysInput','periodsCount','periodDuration','classesInput','subjectsInput','roomsInput'].forEach(id => { const el = $(id); if (el) el.addEventListener('input', autosave); });
+
+/* قواعد اليوم */
+function renderRules() {
+  const r = constraints.rules || {};
+  if (!$('ruleEvening')) return;
+  $('ruleEvening').value = r.eveningPeriods ?? 4;
+  $('ruleThursday').value = r.thursdayPeriods ?? 4;
+  $('ruleMaxTeacher').value = r.maxTeacherPerDay ?? 6;
+  $('ruleTuesday').checked = !!r.tuesdayMorningOnly;
+  $('ruleSpread').checked = r.spreadSubjects !== false;
+}
+function readRules() {
+  constraints.rules = constraints.rules || {};
+  constraints.rules.eveningPeriods = +$('ruleEvening').value || 0;
+  constraints.rules.thursdayPeriods = +$('ruleThursday').value || 0;
+  constraints.rules.maxTeacherPerDay = +$('ruleMaxTeacher').value || 6;
+  constraints.rules.tuesdayMorningOnly = $('ruleTuesday').checked;
+  constraints.rules.spreadSubjects = $('ruleSpread').checked;
+  constraints.rules.morningPeriods = +($('morningCount')?.value) || 4;
+  saveConstraints();
+}
+['ruleEvening','ruleThursday','ruleMaxTeacher','ruleTuesday','ruleSpread'].forEach(id => { const el = $(id); if (el) el.addEventListener('change', readRules); });
+const morningCountEl = $('morningCount'); if (morningCountEl) morningCountEl.addEventListener('change', () => { constraints.rules = constraints.rules || {}; constraints.rules.morningPeriods = +morningCountEl.value || 4; saveConstraints(); });
+
+/* فحص الحجم الساعي مقابل المنهاج الرسمي */
+function updateHoursCheck() {
+  const el = $('hoursCheck'); if (!el) return;
+  const d = collectData();
+  let tot = 0, off = 0;
+  d.teachers.forEach(t => tot += (t.hours || 0) + (t.extra || 0));
+  d.classes.forEach(c => { const lv = OFFICIAL_CURRICULUM[classLevel(c)]; if (lv) off += Object.values(lv).reduce((a, b) => a + b, 0); });
+  el.textContent = d.teachers.length ? `⏱️ مجموع الإسناد: ${tot} سا${off ? ` · المنهاج للأفواج: ${off} سا` : ''}` : '';
+}
+const __origUpdateStats = updateStats;
+updateStats = function () { __origUpdateStats(); try { updateHoursCheck(); } catch {} };
+
+/* ═══════════ v20: الصوت (قراءة + ميكروفون) ═══════════ */
+let arVoice = null;
+function pickVoice() { if (!('speechSynthesis' in window)) return; const vs = speechSynthesis.getVoices(); arVoice = vs.find(v => /ar[-_]DZ/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null; }
+function speak(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/[🔗👥🚫⚠️✅🎉📚👨‍🏫🎓]/gu, ' ')); u.lang = arVoice?.lang || 'ar-SA'; if (arVoice) u.voice = arVoice; u.rate = 0.95; speechSynthesis.speak(u); } catch {}
+}
+window.speak = speak;
+function stopSpeak() { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null;
+function listen(onText, { interim = false, btn = null } = {}) {
+  if (!SR) { toast('🎤 الميكروفون غير مدعوم في هذا المتصفح (جرّب Chrome)', 'warn'); return null; }
+  if (activeRec) { activeRec.stop(); return null; }
+  const r = new SR(); r.lang = 'ar-DZ'; r.interimResults = interim; r.continuous = interim; r.maxAlternatives = 1;
+  r.onresult = e => { let txt = ''; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) txt += e.results[i][0].transcript; if (txt) onText(txt.trim()); };
+  r.onerror = e => { if (e.error === 'not-allowed') toast('🎤 اسمح للمتصفح باستعمال الميكروفون', 'warn'); };
+  r.onend = () => { activeRec = null; if (btn) btn.classList.remove('mic-on'); };
+  try { r.start(); activeRec = r; if (btn) btn.classList.add('mic-on'); toast('🎤 تكلّم الآن...', 'info'); } catch {}
+  return r;
+}
+/* إملاء في أي حقل نصي: كلمة "سطر جديد" تبدأ سطراً، و"فاصل" تضع | */
+function dictateInto(id, btn) {
+  const el = $(id); if (!el) return;
+  listen(txt => {
+    const t = txt.replace(/\s*سطر جديد\s*/g, '\n').replace(/\s*فاصل\s*/g, ' | ');
+    el.value = (el.value && !el.value.endsWith('\n') && !t.startsWith('\n') ? el.value + ' ' : el.value) + t;
+    el.dispatchEvent(new Event('input'));
+  }, { interim: true, btn: btn || null });
+}
+window.dictateInto = dictateInto;
+
+const VOICE_CMDS = [
+  { re: /التالي|بعد/, run: () => gotoStep(currentStep + 1), say: 'الخطوة التالية' },
+  { re: /السابق|ارجع|رجوع/, run: () => gotoStep(currentStep - 1), say: 'الخطوة السابقة' },
+  { re: /ولد|توليد|أنشئ/, run: () => { gotoStep(5); $('generateTimetableBtn').click(); }, say: '' },
+  { re: /حمل|تحميل|xml|اكس ام ال/i, run: () => downloadXml(false), say: 'تحميل ملف XML' },
+  { re: /اقرأ|إقرأ|اقرا|قراءة/, run: () => readCurrent(), say: '' },
+  { re: /توقف|اسكت|قف/, run: () => stopSpeak(), say: '' },
+  { re: /الجداول|الجدول/, run: () => gotoStep(6), say: 'الجداول' },
+  { re: /الإسناد|الاسناد|الأساتذة/, run: () => gotoStep(3), say: 'الإسناد' },
+  { re: /القيود/, run: () => gotoStep(4), say: 'القيود' },
+  { re: /تصدير/, run: () => gotoStep(7), say: 'التصدير' },
+];
+function runVoiceCommand(txt) {
+  const c = VOICE_CMDS.find(c => c.re.test(txt));
+  if (!c) { toast(`🎤 لم أفهم: "${txt}"`, 'warn'); speak('لم أفهم الأمر'); return; }
+  toast(`🎤 ${txt}`, 'success'); c.run(); if (c.say) speak(c.say);
+}
+
+function timetableSpeech() {
+  const data = collectData(); if (!generatedTimetable.length) return 'لم يتم توليد الجدول بعد';
+  const times = periodTimes(data);
+  let list, title;
+  if (currentViewType === 'class') { title = `جدول الفوج ${data.classes[viewSelectedId] || ''}`; list = generatedTimetable.filter(s => s.classIdx === viewSelectedId); }
+  else if (currentViewType === 'teacher') { title = `جدول الأستاذ ${data.teachers[viewSelectedId]?.name || ''}`; list = generatedTimetable.filter(s => involvesTeacher(s, viewSelectedId)); }
+  else return `الجدول يضم ${generatedTimetable.length} درساً لـ ${data.classes.length} فوجاً و ${data.teachers.length} أستاذاً. اختر أستاذاً أو فوجاً لقراءة تفاصيله.`;
+  const parts = [title + '.'];
+  data.days.forEach((dn, d) => {
+    const dl = list.filter(s => s.day === d).sort((a, b) => a.period - b.period);
+    if (!dl.length) return;
+    parts.push(`${dn}: ` + dl.map(s => `${times[s.period]?.start || ''} ${s.subjectName}${currentViewType === 'teacher' ? ' مع ' + s.className : ' مع ' + s.teacherName}${s.isDouble ? '، حصة مزدوجة' : ''}`).join('، ') + '.');
+  });
+  return parts.join(' ');
+}
+function readCurrent() {
+  if (currentStep === 6 && !isVisitorPortal()) return speak(timetableSpeech());
+  const sec = isVisitorPortal() ? $('visitorPortal') : $('step' + currentStep);
+  const h = sec?.querySelector('h2')?.textContent || '';
+  const hints = { 1: 'أدخل معلومات المؤسسة والأيام وعدد الحصص، أو ارفع ملف إكسل للإسناد.', 2: 'راجع قائمة الأفواج والمواد والقاعات.', 3: 'أضف الأساتذة، أو اكتب الإسناد نصاً، أو أمْلِه بالميكروفون.', 4: 'حدد العطل والراحات والحصص المزدوجة والتفويج.', 5: 'اضغط توليد لإنشاء الجدول.', 7: 'حمّل ملف XML ثم افتحه في برنامج aSc من قائمة ملف ثم استيراد.' };
+  speak(isVisitorPortal() ? 'مرحباً بكم في مختبر دنيا لابس تك. املأ النموذج ثم اضغط إرسال، وأرسل الرابط إلى الإدارة.' : `${h}. ${hints[currentStep] || ''}`);
+}
+function setupVoice() {
+  pickVoice(); if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice;
+  const vb = $('voiceCmdBtn'); if (vb) vb.onclick = () => listen(runVoiceCommand, { btn: vb });
+  const rb = $('readPageBtn'); if (rb) rb.onclick = () => { if ('speechSynthesis' in window && speechSynthesis.speaking) stopSpeak(); else readCurrent(); };
+  const db = $('dictateBtn'); if (db) db.onclick = () => dictateInto('freeTextInput', db);
+  const sb = $('speakTimetableBtn'); if (sb) sb.onclick = () => speak(timetableSpeech());
+  if (isVisitorPortal() && vb) vb.style.display = 'none';
+}
+
+/* ═══════════ v20: رمز QR ═══════════ */
+function drawQR(el, text, size) { if (!el || typeof QRCode === 'undefined') return; el.innerHTML = ''; QRCode.toCanvas(text, { width: size, margin: 1 }, (e, c) => { if (!e) el.appendChild(c); }); }
+function renderFooterQr() { drawQR($('footerQr'), appBaseUrl(), 90); }
+const qrAppBtnEl = $('qrAppBtn');
+if (qrAppBtnEl) qrAppBtnEl.onclick = () => { drawQR($('qrApp'), appBaseUrl(), 160); drawQR($('qrSite'), OFFICIAL_WEBSITE, 160); $('qrAppLink').textContent = appBaseUrl(); $('qrModal').classList.remove('hidden'); };
+function downloadQR() { const c = $('qrApp')?.querySelector('canvas'); if (!c) return; const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'osctime-qr.png'; a.click(); }
+window.downloadQR = downloadQR;
+
+/* ═══════════ v20: الذكاء الاصطناعي (DeepSeek) — المفتاح في المتصفح فقط ═══════════ */
+const aiSettingsBtnEl = $('aiSettingsBtn');
+if (aiSettingsBtnEl) aiSettingsBtnEl.onclick = () => { $('aiKey').value = localStorage.getItem(STORAGE.AI_KEY) || ''; $('aiModal').classList.remove('hidden'); };
+function saveAiKey() { const k = $('aiKey').value.trim(); if (!k) return toast('أدخل المفتاح', 'warn'); localStorage.setItem(STORAGE.AI_KEY, k); closeModal('aiModal'); toast('🔐 تم حفظ المفتاح في هذا المتصفح', 'success'); }
+function clearAiKey() { localStorage.removeItem(STORAGE.AI_KEY); $('aiKey').value = ''; toast('🗑️ تم حذف المفتاح', 'info'); }
+window.saveAiKey = saveAiKey; window.clearAiKey = clearAiKey;
+const aiParseBtnEl = $('aiParseBtn');
+if (aiParseBtnEl) aiParseBtnEl.onclick = async () => {
+  const text = $('freeTextInput').value.trim();
+  if (!text) return toast('اكتب الإسناد أولاً', 'warn');
+  const key = localStorage.getItem(STORAGE.AI_KEY);
+  if (!key) { $('aiModal').classList.remove('hidden'); return toast('🤖 أدخل مفتاح DeepSeek أولاً', 'warn'); }
+  const data = collectData();
+  aiParseBtnEl.disabled = true; aiParseBtnEl.textContent = '⏳ جارٍ التحليل...';
+  try {
+    const sys = `أنت مساعد لتحويل الإسناد التربوي في المتوسطات الجزائرية إلى JSON. أعد فقط JSON بالشكل {"teachers":[{"name":"","subject":"","classes":"1م1, 1م2","hours":0}]}. اكتب الأفواج بصيغة رقم المستوى ثم م ثم رقم الفوج مثل 3م2. استعمل أسماء المواد من هذه القائمة إن أمكن: ${data.subjects.join('، ')}. hours = مجموع الحصص الأسبوعية للأستاذ.`;
+    const r = await fetch('https://api.deepseek.com/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }, body: JSON.stringify({ model: 'deepseek-chat', temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sys }, { role: 'user', content: text }] }) });
+    if (!r.ok) throw new Error(r.status === 401 ? 'المفتاح غير صحيح' : `خطأ ${r.status}`);
+    const j = await r.json();
+    const content = j.choices?.[0]?.message?.content || '{}';
+    const parsed = JSON.parse(content.replace(/^```json|```$/g, ''));
+    const list = (parsed.teachers || []).map(t => ({ name: String(t.name || '').trim(), subject: String(t.subject || '').trim(), classes: Array.isArray(t.classes) ? t.classes.join(', ') : String(t.classes || ''), hours: +t.hours || 0, extra: +t.extra || 0, room: '' })).filter(t => t.name);
+    addParsedTeachers(list, 'AI');
+  } catch (e) { toast('❌ ' + e.message + ' — جرّب التحويل المحلي', 'error'); }
+  finally { aiParseBtnEl.disabled = false; aiParseBtnEl.textContent = '🤖 تحليل بالذكاء الاصطناعي'; }
+};
+</script>
+</body>
+</html>
